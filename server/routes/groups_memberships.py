@@ -64,19 +64,25 @@ class MemberGroup(BaseModel):
 async def get_groups(
     user: User = Depends(helpers.get_current_user),
     db: AsyncSession = Depends(get_db)
-) -> list[MemberGroup]:                     # get all the groups the current user is a member of
+) -> list[helpers.Timed[MemberGroup]]:       # get all the groups the current user is a member of
 
     db_groups = (await db.execute(
-        select(Group, Membership.membership_type)
+        select(Group, Membership.membership_type, Conversation.latest_msg)
+        .select_from(Group)
         .join(Membership, Membership.group_id == Group.group_id)
+        .join(Conversation, Group.conversation_id == Conversation.conversation_id)
         .where(Membership.user_id == user.user_id)
     )).all()
 
     return [
-        MemberGroup(
-            group=group.clean_return(),
-            membership_type=membership_type
-        ) for group, membership_type in db_groups
+        helpers.Timed[MemberGroup](
+            time=time,
+            item=MemberGroup(
+                group=group,
+                membership_type=membership_type
+            )
+        )
+        for group, membership_type, time in db_groups
     ]
 
 

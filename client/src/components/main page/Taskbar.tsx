@@ -3,9 +3,9 @@ import { useGlobal } from '../../GlobalContext'
 import AccountManager from '../signup login/AccountManager';
 
 const Taskbar = () => {
-    const { user, setUser } = useGlobal();
+    const { user, clearUserAndToken } = useGlobal();
 
-    const signout = () => setUser(null);
+    const logout = () => clearUserAndToken();
 
     const [accountManagerToggle, setAccountManagerToggle] = useState(false);
 
@@ -31,7 +31,7 @@ const Taskbar = () => {
                 }</button>
                 {
                     user != undefined
-                        ? <button className="btn right-align" onClick={signout}>Log out</button>
+                        ? <button className="btn right-align" onClick={logout}>Log out</button>
                         : null
                 }
             </div>

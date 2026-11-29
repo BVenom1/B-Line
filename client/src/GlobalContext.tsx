@@ -1,11 +1,13 @@
-import React, { createContext, ReactNode, useCallback, useContext, useState } from 'react'
+import { createContext, ReactNode, useCallback, useContext, useState } from 'react'
 import { AlertModel, UserModel } from "./components/interfaces"
 
 interface GlobalContextType {
     theme: "light" | "dark",
     toggleTheme: () => void,
     user: UserModel | null,
-    setUser: React.Dispatch<React.SetStateAction<UserModel | null>>,
+    token: string | null,
+    setUserAndToken: (user: UserModel, token: string) => void,
+    clearUserAndToken: () => void,
     alerts: AlertModel[],
     addAlert: (alert: AlertModel, duration?: number) => string,
     removeAlert: (uuid: string) => void,
@@ -17,18 +19,23 @@ interface GlobalProviderProps {
     children: ReactNode,
 }
 
+type Theme = "light" | "dark";
+
 // GlobalProvider react node as wrapper to provide global context
 export const GlobalProvider = ({ children }: GlobalProviderProps) => {
-    const [theme, setTheme] = useState<"light" | "dark">("dark")
-    const [user, setUser] = useState<UserModel | null>(null)
+    const [theme, setTheme] = useState<Theme>("dark");
+    const [user, setUser] = useState<UserModel | null>(null);
+    const [token, setToken] = useState<string | null>(null);
     const toggleTheme = useCallback(() => {
         setTheme(prev => (prev === "dark" ? "light" : "dark"))
     }, [])
 
     const [alerts, setAlerts] = useState<AlertModel[]>([])
+
     const removeAlert = useCallback((uuid: string) => {
         setAlerts(prev => prev.filter(v => v.alert_id != uuid));
     }, [])
+
     const addAlert = useCallback((alert: AlertModel, duration: number = 3000) => {
         alert.alert_id = window.crypto.randomUUID();
         setAlerts(prev => [...prev, alert])
@@ -39,10 +46,21 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         return alert.alert_id;
     }, [removeAlert])
 
+    const setUserAndToken = useCallback((user: UserModel, token: string) => {
+        setUser(user);
+        setToken(token);
+    }, [])
+
+    const clearUserAndToken = useCallback(() => {
+        setUser(null);
+        setToken(null);
+    }, [])
+
     return (
         <GlobalContext.Provider value={{
             theme, toggleTheme,
-            user, setUser,
+            user, token,
+            setUserAndToken, clearUserAndToken,
             alerts, addAlert, removeAlert
         }}>
             {children}

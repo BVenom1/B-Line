@@ -27,6 +27,10 @@ class UserModel(BaseModel):
     created_at: datetime
     verified_at: datetime | None = None
 
+class MinUserModel(BaseModel):
+    user_name: str
+    email: EmailStr
+
 class User(Base):
     __tablename__ = "users"
     user_id: Mapped[int] = mapped_column(primary_key=True)
@@ -48,6 +52,12 @@ class User(Base):
             verified_at=self.verified_at
         )
 
+    def min_return(self) -> MinUserModel:
+        return MinUserModel(
+            user_name=self.user_name,
+            email=self.email
+        )
+
 # session tokens:
 class SessionToken(Base):
     __tablename__ = "session_tokens"
@@ -61,6 +71,8 @@ class SessionToken(Base):
 class Conversation(Base):
     __tablename__ = "conversations"
     conversation_id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=date_func())
+    latest_msg: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=date_func())
 
 # groups:
 class GroupModel(BaseModel):
@@ -99,8 +111,8 @@ class NotificationTypes(enum.Enum):
 class Membership(Base):
     __tablename__ = "memberships"
     membership_id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
-    group_id: Mapped[int] = mapped_column(ForeignKey("groups.group_id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id", ondelete="CASCADE"))
+    group_id: Mapped[int] = mapped_column(ForeignKey("groups.group_id", ondelete="CASCADE"))
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=date_func())
     membership_type: Mapped[MembershipTypes] = mapped_column(default=MembershipTypes.MEMBER)
     notification_type: Mapped[NotificationTypes] = mapped_column(default=NotificationTypes.NOTIFY)
@@ -133,7 +145,7 @@ class Contact(Base):
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     contact_status: Mapped[ContactStatus] = mapped_column(default=ContactStatus.REQUESTED)
     conversation_id: Mapped[int | None] = mapped_column(
-        ForeignKey("conversations.conversation_id"),
+        ForeignKey("conversations.conversation_id", ondelete="CASCADE"),
         nullable=True,
         default=None
     )

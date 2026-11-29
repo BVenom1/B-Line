@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { useGlobal } from "../../GlobalContext"
-import AccountManager from "../signup login/AccountManager";
+import { useGlobal } from "../../GlobalContext";
 import Taskbar from "./Taskbar";
-import { GroupModel, UserModel } from "../interfaces";
+import { GroupModel, MemberGroup, Timed } from "../interfaces";
 import GroupButton from "./GroupButton";
 
 interface MainPageProps {
@@ -10,9 +9,9 @@ interface MainPageProps {
 }
 
 const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
-    const { user, addAlert } = useGlobal();
+    const { user, token, addAlert } = useGlobal();
 
-    const [groups, setGroups] = useState<GroupModel[]>([])
+    const [groups, setGroups] = useState<Timed<MemberGroup>[]>([])
 
     useEffect(() => {
         if (user == null || user == undefined) {
@@ -20,7 +19,13 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
             return;
         }
         try {
-            fetch(`http://127.0.0.1:8000/user-${user.user_id}/get_groups`)
+            fetch("http://127.0.0.1:8000/api/group/get_groups", {
+                method: 'GET',
+                headers: {
+                    "Content-type": "application/json",
+                    Authorization: `Bearer ${token}`
+                }
+            })
                 .then(res => {
                     if (!res.ok) {
                         addAlert({
@@ -33,7 +38,8 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
                     return res.json()
                 })
                 .then(resJSON => {
-                    setGroups(resJSON)
+                    console.log(resJSON);
+                    setGroups(resJSON);
                 })
         } catch (e: unknown) {
             if (e instanceof Error) {
@@ -48,7 +54,7 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
     return (
         <div className='main-page'>
             <Taskbar />
-            {groups.map(g => <GroupButton group={g} onClick={() => onGroupButtonClick(g)} />)}
+            {groups.map(g => <GroupButton group={g.item.group} onClick={() => onGroupButtonClick(g.item.group)} />)}
         </div>
     )
 }

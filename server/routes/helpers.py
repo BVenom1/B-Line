@@ -7,6 +7,7 @@ from fastapi import HTTPException, status, Depends
 from pwdlib import PasswordHash
 import secrets, hashlib
 from datetime import datetime, timezone
+from pydantic import BaseModel
 
 from models import (
     SessionToken, User,
@@ -110,3 +111,10 @@ async def get_contact(
         detail="Contact not found"
     )
     return db_contact
+
+
+# Template type for a timed item
+
+class Timed[T](BaseModel):
+    time: datetime
+    item: T

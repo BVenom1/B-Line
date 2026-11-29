@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from datetime import datetime, timezone
 
 from models import (
-    User, UserModel,
+    User, UserModel, MinUserModel,
     Contact, ContactModel, ContactStatus,
     Conversation,
 )
@@ -22,7 +22,7 @@ class AddContactInputModel(BaseModel):
     email_or_uname: str
 
 class UserContactModel(BaseModel):
-    contact_user: UserModel
+    contact_user: MinUserModel
     contact: ContactModel
 
 @router.post("/add_contact")
@@ -74,7 +74,7 @@ async def add_contact(
     ), commit=True)
 
     return UserContactModel(
-        contact_user=contact_user.clean_return(),
+        contact_user=contact_user.min_return(),
         contact=db_contact.clean_return()
     )
 
@@ -138,7 +138,7 @@ async def accept_contact_request(
         ) from exc
 
     return UserContactModel(
-        contact_user= db_contact_user.clean_return(),
+        contact_user= db_contact_user.min_return(),
         contact= new_db_contact.clean_return()
     )
 
@@ -177,6 +177,34 @@ async def reject_contact_request(
             detail="Unable to reject contact request. Please try again"
         )
     return UserContactModel(
-        contact_user=db_requester.clean_return(),
+        contact_user=db_requester.min_return(),
         contact=db_contact.clean_return()
     )
+
+# GET /contacts
+@router.get("/gat_contacts")
+async def get_contacts(
+    user: User = Depends(helpers.get_current_user),
+    db: AsyncSession = Depends(get_db)
+) -> list[helpers.Timed[UserContactModel]]:
+    results = (await db.execute(
+        select(Contact, User, Conversation.latest_msg)
+        .select_from(Contact)
+        .join(User, Contact.contact_user_id == User.user_id)
+        .join(Conversation, Contact.conversation_id == Conversation.conversation_id)
+        .where(
+            Contact.user_id == user.user_id,
+            Contact.contact_status == ContactStatus.ACCEPTED
+        )
+    )).all()
+
+    return [
+        helpers.Timed[UserContactModel](
+            time=time,
+            item=UserContactModel(
+                contact_user=db_contact_user.min_return(),
+                contact=db_contact.clean_return()
+            )
+        )
+        for db_contact, db_contact_user, time in results
+    ]

@@ -1,6 +1,7 @@
 import React from 'react'
 import { fetch } from '@tauri-apps/plugin-http';
 import { useGlobal } from '../../GlobalContext';
+import { UserModel } from '../interfaces';
 
 interface LoginProps {
     closeAccountManager?: () => void;
@@ -8,7 +9,7 @@ interface LoginProps {
 
 const Login = ({ closeAccountManager }: LoginProps) => {
 
-    const { addAlert, setUser } = useGlobal()
+    const { addAlert, setUserAndToken } = useGlobal()
 
 
     const onLogin = async (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -30,7 +31,7 @@ const Login = ({ closeAccountManager }: LoginProps) => {
             })
         }
 
-        const res = await fetch("http://127.0.0.1:8000/login", {
+        const res = await fetch("http://127.0.0.1:8000/api/login", {
             method: "POST",
             headers: {
                 'Content-Type': 'application/json',
@@ -46,7 +47,7 @@ const Login = ({ closeAccountManager }: LoginProps) => {
             children: response.detail
         });
         else {
-            setUser(response);
+            setUserAndToken(response.user as UserModel, response.token as string);
             addAlert({
                 alert_id: "",
                 style: "Success",

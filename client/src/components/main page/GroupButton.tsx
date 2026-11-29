@@ -1,5 +1,5 @@
 import React from 'react'
-import { GroupModel } from '../interfaces'
+import { GroupModel, MemberGroup } from '../interfaces'
 
 interface GroupButtonProps {
     group: GroupModel,

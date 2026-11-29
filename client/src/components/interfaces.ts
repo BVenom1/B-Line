@@ -1,13 +1,22 @@
 import { ReactNode } from "react";
 
 export interface UserModel {
-    user_id?: number,
-    user_name?: string,
-    email?: string,
+    user_name: string,
+    email: string,
     status?: string,
-    is_verified?: boolean,
-    created_at?: Date,
+    is_verified: boolean,
+    created_at: Date,
     verified_at?: Date
+}
+
+export interface MinUserModel {
+    user_name: string,
+    email: string
+}
+
+export interface LoginResponse {
+    user: UserModel,
+    token: string,
 }
 
 export interface AlertModel {
@@ -17,17 +26,37 @@ export interface AlertModel {
 }
 
 export interface GroupModel {
-    group_id?: number,
-    group_name?: string,
+    group_id: number,
+    group_name: string,
     description?: string,
-    created_at?: Date,
+    created_at: Date,
 }
 
-export interface MembershipModel {
-    membership_id?: number,
-    user_id?: number,
-    group_id?: number,
-    joined_at?: Date,
-    membership_type?: "member" | "admin" | "banned" | "left",
-    notification_type?: "notify" | "mute"
+export type MembershipTypes = "member" | "admin" | "banned" | "left";
+//type NotificationTypes = "notify" | "mute";
+
+export interface Timed<T> {
+    time: Date,
+    item: T,
+}
+
+export interface MemberGroup {
+    group: GroupModel,
+    membership_type: MembershipTypes,
+}
+
+export interface GroupMember {
+    user: UserModel,
+    membership_type: MembershipTypes,
+    joined_at: Date,
+}
+
+export type ContactStatus = "requested" | "accepted" | "rejected" | "blocked";
+
+export interface ContactModel {
+    contact_id: number,
+    nickname?: string,
+    requested_at: Date,
+    responded_at?: Date,
+    contact_status: ContactStatus,
 }
