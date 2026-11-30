@@ -27,8 +27,8 @@ I have yet to implement the following features:
 # If you want to test it out
 ## Preparation: required only once
 **Step 1:** Install PostgreSQL and add link to server (required only once)
-
-install PostgreSQL, create a database and add a `credential.json` with the following structure to the `server` directory. (replace the values in square brackets with appropriate values for your database)
+- install PostgreSQL and create a database (follow a tutorial on youtube)
+- add a `credential.json` with the following structure to the `server` directory. (replace the values in square brackets with appropriate values for your database)
 ```
 {
     "url": "postgresql://[user]:[password]@localhost:5432/[dbname]"
@@ -36,18 +36,15 @@ install PostgreSQL, create a database and add a `credential.json` with the follo
 ```
 
 **Step 2:** Install server dependencies (required only once)
-
 - open the terminal in the root of the application.
 - create a python virtual environment: `pip -m venv env`
 - activate the virtual environment: Linux/Mac-`env/bin/activate` Windows-`env/Scripts/activate.bat`
 - install all the packages in `requirements.txt`: `pip intstall -r requirements.txt`
 
 **Step 3:** Install Rust (required only once)
-
-Go to Rust's official website, download the appropriate install for your OS and run it
+- Go to Rust's official website, download the appropriate installer for your OS and run it
 
 **Step 4:** Install client dependencies (required only once)
-
 - open the terminal in the root of the application and navigate to the `client` directory: `cd client`
 - install the dependencies: `npm install`
 
