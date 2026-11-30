@@ -1,4 +1,5 @@
 import "./App.css";
+import "./assets/IconMasks.css"
 import MainPage from "./components/main page/MainPage";
 import AlertHandler from "./components/alerts/AlertHandler";
 import { ReactNode, useState } from "react";

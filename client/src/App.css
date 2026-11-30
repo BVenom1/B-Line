@@ -33,6 +33,18 @@ body {
     }
 }
 
+@keyframes slideInFromBottom {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -41,6 +53,11 @@ body {
     to {
         opacity: 1;
     }
+}
+
+.slide-in-from-bottom {
+    animation: slideInFromBottom 0.3s ease forwards;
+    transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 .popup-overlay {
@@ -232,4 +249,23 @@ body {
 .space-10 {
     width: 10px;
     height: 10px;
+    visibility: hidden;
+}
+
+.anchor-bottom-right {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+}
+
+.dark-box {
+    background-color: var(--dark-background);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.scroll {
+    flex-grow: 1;
+    min-height: 0;
+    overflow-y: auto;
 }

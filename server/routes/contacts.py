@@ -20,6 +20,7 @@ router = APIRouter(prefix="/contact", tags=["contact"])
 # POST /add_contact
 class AddContactInputModel(BaseModel):
     email_or_uname: str
+    nickname: str | None = None
 
 class UserContactModel(BaseModel):
     contact_user: MinUserModel
@@ -32,6 +33,7 @@ async def add_contact(
     db: AsyncSession = Depends(get_db)
 ) -> UserContactModel:
     email_or_uname = input.email_or_uname.strip()
+
     contact_user = await db.scalar(select(User).where(or_(
         User.user_name == email_or_uname,
         User.email == email_or_uname.lower()
@@ -66,7 +68,7 @@ async def add_contact(
     db_contact = Contact(
         user_id=user.user_id,
         contact_user_id=contact_user.user_id,
-        nickname=contact_user.user_name,
+        nickname=input.nickname.strip() or contact_user.user_name,
     )
     await add_to_db(db_contact, db, lambda: HTTPException(
         status.HTTP_500_INTERNAL_SERVER_ERROR,

@@ -3,9 +3,15 @@ import { useGlobal } from '../../GlobalContext'
 import AccountManager from '../signup login/AccountManager';
 
 const Taskbar = () => {
-    const { user, clearUserAndToken } = useGlobal();
+    const { user, clearUserAndToken, addAlert } = useGlobal();
 
-    const logout = () => clearUserAndToken();
+    const logout = () => {
+        clearUserAndToken();
+        addAlert({
+            style: "Success",
+            children: "successfuly logged out"
+        })
+    }
 
     const [accountManagerToggle, setAccountManagerToggle] = useState(false);
 

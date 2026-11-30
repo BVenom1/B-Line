@@ -1,6 +1,11 @@
 import { createContext, ReactNode, useCallback, useContext, useState } from 'react'
 import { AlertModel, UserModel } from "./components/interfaces"
 
+interface AlertInputModel {
+    style?: "Message" | "Error" | "Success" | "Info" | "Warning",
+    children?: ReactNode,
+}
+
 interface GlobalContextType {
     theme: "light" | "dark",
     toggleTheme: () => void,
@@ -9,7 +14,7 @@ interface GlobalContextType {
     setUserAndToken: (user: UserModel, token: string) => void,
     clearUserAndToken: () => void,
     alerts: AlertModel[],
-    addAlert: (alert: AlertModel, duration?: number) => string,
+    addAlert: (alert: AlertInputModel, duration?: number) => string,
     removeAlert: (uuid: string) => void,
 }
 
@@ -36,14 +41,18 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         setAlerts(prev => prev.filter(v => v.alert_id != uuid));
     }, [])
 
-    const addAlert = useCallback((alert: AlertModel, duration: number = 3000) => {
-        alert.alert_id = window.crypto.randomUUID();
-        setAlerts(prev => [...prev, alert])
+    const addAlert = useCallback((alert: AlertInputModel, duration: number = 3000) => {
+        const alert_id = window.crypto.randomUUID();
+        setAlerts(prev => [...prev, {
+            alert_id: alert_id,
+            style: alert.style,
+            children: alert.children
+        }])
         setTimeout(() => {
-            removeAlert(alert.alert_id)
+            removeAlert(alert_id)
         }, duration);
 
-        return alert.alert_id;
+        return alert_id;
     }, [removeAlert])
 
     const setUserAndToken = useCallback((user: UserModel, token: string) => {

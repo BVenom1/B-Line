@@ -27,13 +27,11 @@ const Signup = ({ goToLoginFunc }: SignupProps) => {
         const response = await res.json();
 
         if (!res.ok) addAlert({
-            alert_id: "",
             style: "Error",
             children: response.detail
         });
         else {
             addAlert({
-                alert_id: "",
                 style: "Success",
                 children: "Signup successful. Please log into your account"
             });

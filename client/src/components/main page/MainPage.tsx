@@ -3,6 +3,7 @@ import { useGlobal } from "../../GlobalContext";
 import Taskbar from "./Taskbar";
 import { GroupModel, MemberGroup, Timed } from "../interfaces";
 import GroupButton from "./GroupButton";
+import CreateGroupOrContactIcon from "./CreateGroupOrContactIcon";
 
 interface MainPageProps {
     onGroupButtonClick: (group: GroupModel) => void
@@ -29,7 +30,6 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
                 .then(res => {
                     if (!res.ok) {
                         addAlert({
-                            alert_id: "",
                             style: "Error",
                             children: res.statusText
                         });
@@ -54,7 +54,10 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
     return (
         <div className='main-page'>
             <Taskbar />
-            {groups.map(g => <GroupButton group={g.item.group} onClick={() => onGroupButtonClick(g.item.group)} />)}
+            <div className="scroll">
+                {groups.map(g => <GroupButton group={g.item.group} onClick={() => onGroupButtonClick(g.item.group)} />)}
+            </div>
+            {user && <CreateGroupOrContactIcon />}
         </div>
     )
 }

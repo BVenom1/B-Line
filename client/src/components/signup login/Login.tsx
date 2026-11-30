@@ -18,14 +18,12 @@ const Login = ({ closeAccountManager }: LoginProps) => {
         const formJSON = Object.fromEntries(formData.entries());
         if (formJSON.uname_or_email == undefined || formJSON.uname_or_email === "") {
             addAlert({
-                alert_id: "",
                 style: "Error",
                 children: "Please enter a username or email."
             })
         }
         if (formJSON.password == undefined || formJSON.password === "") {
             addAlert({
-                alert_id: "",
                 style: "Error",
                 children: "Please enter a password."
             })
@@ -42,14 +40,12 @@ const Login = ({ closeAccountManager }: LoginProps) => {
         const response = await res.json()
 
         if (!res.ok) addAlert({
-            alert_id: "",
             style: "Error",
             children: response.detail
         });
         else {
             setUserAndToken(response.user as UserModel, response.token as string);
             addAlert({
-                alert_id: "",
                 style: "Success",
                 children: "You have successfully logged in"
             });
