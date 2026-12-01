@@ -78,7 +78,7 @@ async def get_groups(
         helpers.Timed[MemberGroup](
             time=time,
             item=MemberGroup(
-                group=group,
+                group=group.clean_return(),
                 membership_type=membership_type
             )
         )

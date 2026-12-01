@@ -41,7 +41,7 @@ const Signup = ({ goToLoginFunc }: SignupProps) => {
 
     return (
         <div>
-            <form className="form" onSubmit={onSignup}>
+            <form className="form column" onSubmit={onSignup}>
                 <div className="row">
                     <label htmlFor="name">Username</label>
                     <input type="text" name='user_name' id='username' placeholder='username_1' />

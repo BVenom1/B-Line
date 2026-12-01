@@ -3,7 +3,7 @@ import { useGlobal } from "../../GlobalContext";
 import Taskbar from "./Taskbar";
 import { GroupModel, MemberGroup, Timed } from "../interfaces";
 import GroupButton from "./GroupButton";
-import CreateGroupOrContactIcon from "./CreateGroupOrContactIcon";
+import CreateGroupOrContactButton from "../create group or add contact/CreateGroupOrContactButton";
 
 interface MainPageProps {
     onGroupButtonClick: (group: GroupModel) => void
@@ -12,7 +12,8 @@ interface MainPageProps {
 const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
     const { user, token, addAlert } = useGlobal();
 
-    const [groups, setGroups] = useState<Timed<MemberGroup>[]>([])
+    const [groups, setGroups] = useState<Timed<MemberGroup>[]>([]);
+    const [trigger, setTrigger] = useState(false);
 
     useEffect(() => {
         if (user == null || user == undefined) {
@@ -49,15 +50,15 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
             }
         }
 
-    }, [user])
+    }, [user, trigger])
 
     return (
         <div className='main-page'>
             <Taskbar />
             <div className="scroll">
-                {groups.map(g => <GroupButton group={g.item.group} onClick={() => onGroupButtonClick(g.item.group)} />)}
+                {groups.map((g, index) => <GroupButton key={index} group={g.item.group} onClick={() => onGroupButtonClick(g.item.group)} />)}
             </div>
-            {user && <CreateGroupOrContactIcon />}
+            {user && <CreateGroupOrContactButton triggerFunc={() => setTrigger(prev => !prev)} />}
         </div>
     )
 }

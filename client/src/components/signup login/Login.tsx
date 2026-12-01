@@ -55,7 +55,7 @@ const Login = ({ closeAccountManager }: LoginProps) => {
 
     return (
         <div>
-            <form className="form" onSubmit={onLogin}>
+            <form className="form column" onSubmit={onLogin}>
                 <div className="row">
                     <label htmlFor="name">Username or Email</label>
                     <input type="text" id="uname_or_email" name="uname_or_email" placeholder="user_num_1" />

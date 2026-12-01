@@ -11,12 +11,11 @@ Here are the features I have completed:
 - Password hashing & stateful session management with session tokens
 - Requesting other users to add them as a contact (backend)
 - Accepting and rejecting contact requests (backend)
-- Creating groups (backend)
+- Creating groups
 
 I have yet to implement the following features:
 - Requesting other users to add them as a contact (frontend)
 - Accepting and rejecting contact requests (frontend)
-- Creating groups (frontend)
 - Adding saved contacts to a group
 - Blocking a contact
 - Sending messages to contacts and groups
