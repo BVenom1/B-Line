@@ -32,7 +32,10 @@ const CreateGroupPopup = ({ closeFunc, triggerFunc }: CreateGroupPopupProps) => 
             })
                 .then(res => {
                     if (!res.ok) {
-                        // TODO: add alert
+                        addAlert({
+                            style: "Error",
+                            children: res.statusText
+                        })
                         console.log(res.status, res.statusText);
                     }
                     return res.json();
@@ -43,10 +46,18 @@ const CreateGroupPopup = ({ closeFunc, triggerFunc }: CreateGroupPopupProps) => 
                     triggerFunc();  // trigger re-render of groups list in the main page
 
                     closeFunc();
+
+                    addAlert({
+                        style: 'Success',
+                        children: "Successfully created group"
+                    })
                 })
 
         } catch (e: unknown) {
-            // TODO: display error message
+            addAlert({
+                style: "Error",
+                children: "Unexpected error when creating group, please try again"
+            })
         }
 
     }

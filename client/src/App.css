@@ -11,6 +11,15 @@
     --error-text-color: rgb(242, 85, 85);
     --info-text-color: rgb(114, 209, 209);
     --warning-text-color: rgb(239, 223, 104);
+    --border-style: none;
+    --button-border-style: none;
+    --button-hover-border-style: none;
+    --button-active-border-style: none;
+    --success-border-style: none;
+    --error-border-style: none;
+    --info-border-style: none;
+    --warning-border-style: none;
+    --group-button-separator-color: rgb(31, 53, 53);
 }
 
 body {
@@ -56,6 +65,11 @@ body {
     }
 }
 
+.slide-in-from-top {
+    animation: slideIn 0.3s ease forwards;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
 .slide-in-from-bottom {
     animation: slideInFromBottom 0.3s ease forwards;
     transition: opacity 0.4s ease, transform 0.4s ease;
@@ -88,6 +102,8 @@ body {
     width: 50vw;
     animation: slideIn 0.3s ease forwards;
     transition: opacity 0.4s ease, transform 0.4s ease;
+
+    border: var(--border-style);
 }
 
 .right-align {
@@ -103,20 +119,23 @@ body {
     padding: 5px 10px;
     border-radius: 20px;
     color: floralwhite;
-    border-style: none;
+    border: var(--button-border-style);
 }
 
 .btn:hover {
     background-color: var(--button-hover-background);
+    border: var(--button-hover-border-style);
 }
 
 .btn:active {
     background-color: var(--default-background);
+    border: var(--button-active-border-style);
 }
 
 .t-btn {
     background-color: #00000000;
     padding: 5px 10px;
+    border: none;
 }
 
 .circle-btn {
@@ -145,11 +164,67 @@ body {
     justify-content: center;
 }
 
-.row input {
+input,
+select {
     flex-grow: 1;
     border-style: none;
-    border-radius: 100px;
+    border-radius: calc(0.5lh + 5px);
     padding: 5px 10px;
+    background-color: var(--light-background);
+    color: var(--default-text-color);
+}
+
+input::placeholder {
+    color: var(--shadow-text-color);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--default-text-color);
+    -webkit-box-shadow: 0 0 0px 1000px var(--light-background) inset;
+    background-color: var(--light-background);
+    color: var(--default-text-color);
+}
+
+select {
+    appearance: base-select;
+    width: 100px;
+}
+
+::picker(select) {
+    appearance: base-select;
+    margin-top: 5px;
+    background-color: var(--light-background);
+    color: var(--default-text-color);
+    border-radius: 10px;
+}
+
+select option {
+    padding: 2px;
+}
+
+select option::checkmark {
+    content: "▶";
+    padding-left: 4px;
+    font-size: 0.7rem;
+}
+
+select::picker-icon {
+    align-content: center;
+    font-size: 0.7rem;
+    transition: 0.15s ease-in-out;
+}
+
+select:open::picker-icon {
+    rotate: 180deg;
+}
+
+.row::picker(select) {
+    appearance: base-select;
+    background-color: var(--default-background);
+    border-radius: 10px;
 }
 
 .alert-handler {
@@ -181,22 +256,27 @@ body {
     /*box-shadow: 0px 0px 12px 0px var(--shadow-color);*/
     animation: slideIn 0.3s ease forwards;
     transition: opacity 0.4s ease, transform 0.4s ease;
+    border: var(--border-style);
 }
 
 .alert-heading-Success {
     color: var(--success-text-color);
+    border: var(--success-border-style);
 }
 
 .alert-heading-Error {
     color: var(--error-text-color);
+    border: var(--error-border-style);
 }
 
 .alert-heading-Info {
     color: var(--info-text-color);
+    border: var(--info-border-style);
 }
 
 .alert-heading-Warning {
     color: var(--warning-text-color);
+    border: var(--warning-border-style);
 }
 
 .space {
@@ -229,6 +309,7 @@ body {
     padding: 10px;
     background-color: var(--dark-background);
     border-radius: 0 0 10px 10px;
+    border: var(--border-style);
 }
 
 .group-button {
@@ -236,11 +317,12 @@ body {
 }
 
 .group-button+.group-button {
-    border-top: 2px solid var(--dark-background);
+    border-top: 2px solid var(--group-button-separator-color);
 }
 
 .group-button:hover {
     background-color: var(--light-background);
+    border: var(--button-hover-background);
 }
 
 .shadow-text {
@@ -259,14 +341,44 @@ body {
     bottom: 10px;
 }
 
-.dark-box {
+.dark {
     background-color: var(--dark-background);
+}
+
+.darker {
+    background-color: var(--darker-background);
+}
+
+.box {
     padding: 10px;
     border-radius: 10px;
+    border: var(--border-style);
 }
 
 .scroll {
     flex-grow: 1;
     min-height: 0;
     overflow-y: auto;
+}
+
+.rotate {
+    transform: rotate(0deg);
+    transition: transform 0.35s ease-in-out;
+}
+
+.trigger-rotate {
+    transform: rotate(90deg);
+}
+
+.relative-parent {
+    position: relative;
+}
+
+#taskbar-settings {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 10px;
+    width: max-content;
+    max-width: 20vw;
 }

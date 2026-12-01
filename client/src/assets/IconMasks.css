@@ -6,3 +6,12 @@
     -webkit-mask: url('./icons/akar-icons--plus.svg') no-repeat center / contain;
     mask: url('./icons/akar-icons--plus.svg') no-repeat center / contain;
 }
+
+.settings-gear-mask {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background-color: var(--default-text-color);
+    -webkit-mask: url('./icons/material-symbols--settings-outline-rounded.svg') no-repeat center / contain;
+    mask: url('./icons/material-symbols--settings-outline-rounded.svg') no-repeat center / contain;
+}

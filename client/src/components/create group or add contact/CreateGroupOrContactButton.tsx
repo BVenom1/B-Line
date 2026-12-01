@@ -14,7 +14,7 @@ const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonP
         <div className='column anchor-bottom-right'>
             {
                 displayOptions == 'list' &&
-                <div className='dark-box column slide-in-from-bottom'>
+                <div className='darker box column slide-in-from-bottom'>
                     <button
                         className="btn t-btn right-align"
                         onClick={() => setDisplayOptions('create group')}

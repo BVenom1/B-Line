@@ -1,17 +1,10 @@
 import React, { useState } from 'react'
 import { useGlobal } from '../../GlobalContext'
 import AccountManager from '../signup login/AccountManager';
+import SettingsButton from './SettingsButton';
 
 const Taskbar = () => {
-    const { user, clearUserAndToken, addAlert } = useGlobal();
-
-    const logout = () => {
-        clearUserAndToken();
-        addAlert({
-            style: "Success",
-            children: "successfuly logged out"
-        })
-    }
+    const { user } = useGlobal();
 
     const [accountManagerToggle, setAccountManagerToggle] = useState(false);
 
@@ -29,18 +22,7 @@ const Taskbar = () => {
                     : <h3 className='no-margin left-align'>Please log in</h3>
             }
             <div className="space"></div>
-            <div className="column">
-                <button className='btn right-align' onClick={() => { setAccountManagerToggle(true) }}>{
-                    user == undefined
-                        ? "Log in"
-                        : "Switch user"
-                }</button>
-                {
-                    user != undefined
-                        ? <button className="btn right-align" onClick={logout}>Log out</button>
-                        : null
-                }
-            </div>
+            <SettingsButton onUserButtonClicked={() => setAccountManagerToggle(true)} />
             {accountManagerToggle && <AccountManager accountManagerCloseFunc={() => setAccountManagerToggle(false)} />}
         </div>
     );

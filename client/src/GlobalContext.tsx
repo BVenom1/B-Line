@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useState } from 'react'
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { AlertModel, UserModel } from "./components/interfaces"
 
 interface AlertInputModel {
@@ -64,6 +64,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         setUser(null);
         setToken(null);
     }, [])
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+    }, [theme])
 
     return (
         <GlobalContext.Provider value={{
