@@ -12,12 +12,12 @@
     --shadow-text-color: rgb(199, 145, 119);
 
     --light-background: floralwhite;
-    --dark-background: floralwhite;
-    --darker-background: floralwhite;
+    --dark-background: rgb(255, 213, 170);
+    --darker-background: rgb(255, 213, 170);
     --shadow-color: rgb(151, 103, 79);
 
-    --button-background: floralwhite;
-    --button-hover-background: rgb(249, 214, 177);
+    --button-background: rgb(255, 213, 170);
+    --button-hover-background: rgb(255, 213, 170);
     --button-active-background: rgb(229, 186, 156);
 
     --border-style: 2px solid rgb(151, 103, 79);
@@ -27,7 +27,7 @@
     --button-active-border-style: 2px solid rgb(60, 46, 39);
     --t-button-border-style: 2px solid transparent;
 
-    --input-border-style: 2px solid rgb(230, 185, 162);
+    --input-border-style: 2px solid rgb(151, 103, 79);
 
     --success-border-style: 2px solid var(--success-text-color);
     --error-border-style: 2px solid var(--error-text-color);
@@ -35,6 +35,40 @@
     --warning-border-style: 2px solid var(--warning-text-color);
 
     --group-button-separator-color: rgb(199, 145, 119);
+    --group-button-hover-background: rgb(255, 245, 226);
+}
+
+[data-theme='dark'] {
+    --default-background: rgb(42, 43, 45);
+
+    --default-text-color: floralwhite;
+    --shadow-text-color: rgb(90, 96, 107);
+
+    --light-background: rgb(52, 54, 60);
+    --dark-background: rgb(31, 32, 34);
+    --darker-background: rgb(18, 18, 20);
+    --shadow-color: black;
+
+    --button-background: rgb(18, 18, 20);
+    --button-hover-background: rgb(36, 37, 39);
+    --button-active-background: rgb(65, 69, 77);
+
+    --border-style: 2px solid black;
+
+    --button-border-style: none;
+    --button-hover-border-style: none;
+    --button-active-border-style: none;
+    --t-button-border-style: none;
+
+    --input-border-style: none;
+
+    --success-border-style: none;
+    --error-border-style: none;
+    --info-border-style: none;
+    --warning-border-style: none;
+
+    --group-button-separator-color: var(--darker-background);
+    --group-button-hover-background: var(--light-background);
 }
 
 [data-theme='forest'] {
@@ -67,6 +101,7 @@
     --warning-border-style: none;
 
     --group-button-separator-color: rgb(31, 53, 53);
+    --group-button-hover-background: rgb(55, 95, 96);
 }
 
 body {
@@ -381,8 +416,7 @@ select:open::picker-icon {
 }
 
 .group-button:hover {
-    background-color: var(--light-background);
-    border: var(--button-hover-background);
+    background-color: var(--group-button-hover-background);
 }
 
 .shadow-text {

@@ -3,10 +3,11 @@ import { GroupModel, MemberGroup } from '../interfaces'
 
 interface GroupButtonProps {
     group: GroupModel,
+    time: Date,
     onClick: () => void
 }
 
-const GroupButton = ({ group, onClick }: GroupButtonProps) => {
+const GroupButton = ({ group, time, onClick }: GroupButtonProps) => {
     return (
         <div className="group-button row" onClick={onClick}>
             <div className="column">
@@ -14,7 +15,7 @@ const GroupButton = ({ group, onClick }: GroupButtonProps) => {
                 <p className="no-margin left-align shadow-text">{group.description}</p>
             </div>
             <div className="space"></div>
-            <div className='shadow-text'>{String(group.created_at).slice(0, 10)}</div>
+            <div className='shadow-text'>{String(time).slice(0, 10)}</div>
         </div>
     )
 }

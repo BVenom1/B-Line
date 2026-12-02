@@ -14,7 +14,7 @@ const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonP
         <div className='column anchor-bottom-right'>
             {
                 displayOptions == 'list' &&
-                <div className='darker box column slide-in-from-bottom'>
+                <div className='dark box column slide-in-from-bottom'>
                     <button
                         className="btn t-btn right-align"
                         onClick={() => setDisplayOptions('create group')}
@@ -37,7 +37,7 @@ const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonP
                 />
             }
             <button
-                className="btn circle-btn right-align"
+                className={"btn circle-btn right-align rotate" + (displayOptions == 'list' ? " trigger-rotate" : "")}
                 onClick={() => { setDisplayOptions(prev => (prev == null) ? 'list' : null) }}
             >
                 <span className="plus-icon-mask"></span>

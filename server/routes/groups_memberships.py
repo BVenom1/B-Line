@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from pydantic import BaseModel
-from datetime import datetime
+from datetime import datetime, timezone
 
 from database import get_db, add_to_db
 from models import (
@@ -28,12 +28,18 @@ async def create_group(
     db: AsyncSession = Depends(get_db)
 ) -> GroupModel:                            # create a new group with the current user as admin
     try:
-        db_conversation = Conversation()
+        current_time = datetime.now(timezone.utc)
+
+        db_conversation = Conversation(
+            created_at=current_time,
+            latest_msg=current_time
+        )
         await add_to_db(db_conversation, db, commit=False)
         
         db_group = Group(
             group_name = group.group_name,
             description = group.description,
+            created_at = current_time,
             conversation_id = db_conversation.conversation_id
         )
         await add_to_db(db_group, db, commit=False)
@@ -41,6 +47,7 @@ async def create_group(
         db_membership = Membership(
             user_id = user.user_id,
             group_id = db_group.group_id,
+            joined_at = current_time,
             membership_type = MembershipTypes.ADMIN
         )
         await add_to_db(db_membership, db, commit=False)

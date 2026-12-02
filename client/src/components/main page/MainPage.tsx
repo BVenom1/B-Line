@@ -13,6 +13,7 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
     const { user, token, addAlert } = useGlobal();
 
     const [groups, setGroups] = useState<Timed<MemberGroup>[]>([]);
+    const [sortedGroups, setSortedGroups] = useState<Timed<MemberGroup>[]>([]);
     const [trigger, setTrigger] = useState(false);
 
     useEffect(() => {
@@ -52,11 +53,26 @@ const MainPage = ({ onGroupButtonClick }: MainPageProps) => {
 
     }, [user, trigger])
 
+    useEffect(() => {
+        let t = [...groups];
+        t.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
+        setSortedGroups(t);
+    }, [groups])
+
     return (
         <div className='main-page'>
             <Taskbar />
             <div className="scroll">
-                {groups.map((g, index) => <GroupButton key={index} group={g.item.group} onClick={() => onGroupButtonClick(g.item.group)} />)}
+                {
+                    sortedGroups.map(
+                        g =>
+                            <GroupButton
+                                group={g.item.group}
+                                time={g.time}
+                                onClick={() => onGroupButtonClick(g.item.group)}
+                            />
+                    )
+                }
             </div>
             {user && <CreateGroupOrContactButton triggerFunc={() => setTrigger(prev => !prev)} />}
         </div>

@@ -6,7 +6,7 @@ interface SettingsButtonProps {
 }
 
 const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
-    const { token, clearUserAndToken, addAlert, themeSet } = useGlobal();
+    const { token, clearUserAndToken, addAlert, themeSet, theme } = useGlobal();
 
     const [openSettings, setOpenSettings] = useState(false);
 
@@ -50,7 +50,11 @@ const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
                     >{token ? "Switch user" : "Log in"}</button>
                     <div className="row">
                         <label htmlFor="theme">Theme</label>
-                        <select name="theme_select" id="theme_select" onChange={onThemeChange}>
+                        <select
+                            name="theme_select"
+                            id="theme_select"
+                            value={theme}
+                            onChange={onThemeChange}>
                             {
                                 THEME_OPTIONS.map(
                                     (v, index) => <option value={v} key={index}>{capitalize(v)}</option>
