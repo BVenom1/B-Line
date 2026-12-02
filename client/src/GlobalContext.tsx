@@ -6,9 +6,12 @@ interface AlertInputModel {
     children?: ReactNode,
 }
 
+export const THEME_OPTIONS = ["light", "dark", "forest"] as const;
+export type Theme = (typeof THEME_OPTIONS)[number];
+
 interface GlobalContextType {
-    theme: "light" | "dark",
-    toggleTheme: () => void,
+    theme: Theme,
+    themeSet: (t: Theme) => void,
     user: UserModel | null,
     token: string | null,
     setUserAndToken: (user: UserModel, token: string) => void,
@@ -24,17 +27,33 @@ interface GlobalProviderProps {
     children: ReactNode,
 }
 
-type Theme = "light" | "dark";
-
 // GlobalProvider react node as wrapper to provide global context
 export const GlobalProvider = ({ children }: GlobalProviderProps) => {
+
+    // Theme ------------------------------------------------------------------------------
     const [theme, setTheme] = useState<Theme>("dark");
-    const [user, setUser] = useState<UserModel | null>(null);
-    const [token, setToken] = useState<string | null>(null);
-    const toggleTheme = useCallback(() => {
-        setTheme(prev => (prev === "dark" ? "light" : "dark"))
+
+    const themeSet = useCallback((t: Theme) => {
+        setTheme(t);
+        document.documentElement.setAttribute('data-theme', t);
     }, [])
 
+
+    // User and token ---------------------------------------------------------------------
+    const [user, setUser] = useState<UserModel | null>(null);
+    const [token, setToken] = useState<string | null>(null);
+
+    const setUserAndToken = useCallback((user: UserModel, token: string) => {
+        setUser(user);
+        setToken(token);
+    }, [])
+
+    const clearUserAndToken = useCallback(() => {
+        setUser(null);
+        setToken(null);
+    }, [])
+
+    // Alerts -----------------------------------------------------------------------------
     const [alerts, setAlerts] = useState<AlertModel[]>([])
 
     const removeAlert = useCallback((uuid: string) => {
@@ -55,23 +74,13 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         return alert_id;
     }, [removeAlert])
 
-    const setUserAndToken = useCallback((user: UserModel, token: string) => {
-        setUser(user);
-        setToken(token);
-    }, [])
-
-    const clearUserAndToken = useCallback(() => {
-        setUser(null);
-        setToken(null);
-    }, [])
-
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme);
     }, [theme])
 
     return (
         <GlobalContext.Provider value={{
-            theme, toggleTheme,
+            theme, themeSet,
             user, token,
             setUserAndToken, clearUserAndToken,
             alerts, addAlert, removeAlert

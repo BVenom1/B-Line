@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import { useGlobal } from '../../GlobalContext';
+import { type Theme, THEME_OPTIONS, useGlobal } from '../../GlobalContext';
 
 interface SettingsButtonProps {
     onUserButtonClicked: () => void,
 }
 
 const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
-    const { token, clearUserAndToken, addAlert } = useGlobal();
+    const { token, clearUserAndToken, addAlert, themeSet } = useGlobal();
 
     const [openSettings, setOpenSettings] = useState(false);
 
@@ -20,6 +20,17 @@ const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
             style: "Success",
             children: "successfuly logged out"
         })
+    }
+
+    const onThemeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        const theme = event.currentTarget.value as Theme;
+        console.log(theme);
+        themeSet(theme);
+    }
+
+    const capitalize = (s: string) => {
+        if (!s) return s;
+        return s.charAt(0).toUpperCase() + s.slice(1);
     }
 
     return (
@@ -39,9 +50,12 @@ const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
                     >{token ? "Switch user" : "Log in"}</button>
                     <div className="row">
                         <label htmlFor="theme">Theme</label>
-                        <select name="theme_select" id="theme_select">
-                            <option value="dark">Dark</option>
-                            <option value="light">Light</option>
+                        <select name="theme_select" id="theme_select" onChange={onThemeChange}>
+                            {
+                                THEME_OPTIONS.map(
+                                    (v, index) => <option value={v} key={index}>{capitalize(v)}</option>
+                                )
+                            }
                         </select>
                     </div>
                     {

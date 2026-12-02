@@ -1,24 +1,71 @@
 :root {
-    --default-background: darkslategrey;
-    --default-text-color: floralwhite;
-    --shadow-text-color: cadetblue;
-    --light-background: rgb(55, 95, 96);
-    --dark-background: rgb(31, 53, 53);
-    --darker-background: rgb(23, 41, 41);
-    --shadow-color: rgb(19, 34, 34);
-    --button-hover-background: rgb(32, 63, 63);
+    /* These variables are unaffected by the theme */
     --success-text-color: rgb(102, 200, 84);
     --error-text-color: rgb(242, 85, 85);
     --info-text-color: rgb(114, 209, 209);
     --warning-text-color: rgb(239, 223, 104);
+
+    /* These variables are affected by the theme */
+    --default-background: floralwhite;
+
+    --default-text-color: rgb(60, 46, 39);
+    --shadow-text-color: rgb(199, 145, 119);
+
+    --light-background: floralwhite;
+    --dark-background: floralwhite;
+    --darker-background: floralwhite;
+    --shadow-color: rgb(151, 103, 79);
+
+    --button-background: floralwhite;
+    --button-hover-background: rgb(249, 214, 177);
+    --button-active-background: rgb(229, 186, 156);
+
+    --border-style: 2px solid rgb(151, 103, 79);
+
+    --button-border-style: 2px solid rgb(151, 103, 79);
+    --button-hover-border-style: 2px solid rgb(60, 46, 39);
+    --button-active-border-style: 2px solid rgb(60, 46, 39);
+    --t-button-border-style: 2px solid transparent;
+
+    --input-border-style: 2px solid rgb(230, 185, 162);
+
+    --success-border-style: 2px solid var(--success-text-color);
+    --error-border-style: 2px solid var(--error-text-color);
+    --info-border-style: 2px solid var(--info-text-color);
+    --warning-border-style: 2px solid var(--warning-text-color);
+
+    --group-button-separator-color: rgb(199, 145, 119);
+}
+
+[data-theme='forest'] {
+    --default-background: darkslategrey;
+
+    --default-text-color: floralwhite;
+    --shadow-text-color: cadetblue;
+
+    --light-background: rgb(55, 95, 96);
+    --dark-background: rgb(31, 53, 53);
+    --darker-background: rgb(22, 40, 40);
+    --shadow-color: black;
+
+    --button-background: rgb(22, 40, 40);
+    --button-hover-background: rgb(32, 63, 63);
+    --button-active-background: darkslategray;
+
     --border-style: none;
+
     --button-border-style: none;
     --button-hover-border-style: none;
     --button-active-border-style: none;
+    --t-button-border-style: none;
+
+    --input-border-style: none;
+
     --success-border-style: none;
     --error-border-style: none;
     --info-border-style: none;
     --warning-border-style: none;
+
     --group-button-separator-color: rgb(31, 53, 53);
 }
 
@@ -81,7 +128,7 @@ body {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: color-mix(in srgb, var(--shadow-color) 50%, transparent);
     z-index: 1000;
     backdrop-filter: blur(5px);
 
@@ -115,10 +162,10 @@ body {
 }
 
 .btn {
-    background-color: var(--darker-background);
+    background-color: var(--button-background);
     padding: 5px 10px;
     border-radius: 20px;
-    color: floralwhite;
+    color: var(--default-text-color);
     border: var(--button-border-style);
 }
 
@@ -128,14 +175,14 @@ body {
 }
 
 .btn:active {
-    background-color: var(--default-background);
+    background-color: var(--button-active-background);
     border: var(--button-active-border-style);
 }
 
 .t-btn {
     background-color: #00000000;
     padding: 5px 10px;
-    border: none;
+    border: var(--t-button-border-style);
 }
 
 .circle-btn {
@@ -172,6 +219,7 @@ select {
     padding: 5px 10px;
     background-color: var(--light-background);
     color: var(--default-text-color);
+    border: var(--input-border-style);
 }
 
 input::placeholder {
@@ -199,6 +247,7 @@ select {
     background-color: var(--light-background);
     color: var(--default-text-color);
     border-radius: 10px;
+    border: var(--input-border-style);
 }
 
 select option {
@@ -253,30 +302,41 @@ select:open::picker-icon {
     padding: 10px;
     background-color: var(--darker-background);
     border-radius: 10px;
-    /*box-shadow: 0px 0px 12px 0px var(--shadow-color);*/
     animation: slideIn 0.3s ease forwards;
     transition: opacity 0.4s ease, transform 0.4s ease;
     border: var(--border-style);
 }
 
-.alert-heading-Success {
-    color: var(--success-text-color);
+.alert-Success {
     border: var(--success-border-style);
 }
 
-.alert-heading-Error {
-    color: var(--error-text-color);
+.alert-Success .heading {
+    color: var(--success-text-color);
+}
+
+.alert-Error {
     border: var(--error-border-style);
 }
 
-.alert-heading-Info {
-    color: var(--info-text-color);
+.alert-Error .heading {
+    color: var(--error-text-color);
+}
+
+.alert-Info {
     border: var(--info-border-style);
 }
 
-.alert-heading-Warning {
-    color: var(--warning-text-color);
+.alert-Info .heading {
+    color: var(--info-text-color);
+}
+
+.alert-Warning {
     border: var(--warning-border-style);
+}
+
+.alert-Warning .heading {
+    color: var(--warning-text-color);
 }
 
 .space {
