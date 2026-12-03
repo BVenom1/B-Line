@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react'
-import { AlertModel, UserModel } from "./components/interfaces"
+import { AlertModel, GroupModel, UserModel } from "./components/interfaces"
 
 interface AlertInputModel {
     style?: "Message" | "Error" | "Success" | "Info" | "Warning",
@@ -8,6 +8,15 @@ interface AlertInputModel {
 
 export const THEME_OPTIONS = ["light", "dark", "forest"] as const;
 export type Theme = (typeof THEME_OPTIONS)[number];
+
+type Page = {
+    view: "main"
+} | {
+    view: "group",
+    group: GroupModel
+};
+
+type ReactSetter<T> = React.Dispatch<React.SetStateAction<T>>;
 
 interface GlobalContextType {
     theme: Theme,
@@ -19,6 +28,8 @@ interface GlobalContextType {
     alerts: AlertModel[],
     addAlert: (alert: AlertInputModel, duration?: number) => string,
     removeAlert: (uuid: string) => void,
+    page: Page,
+    setPage: ReactSetter<Page>,
 }
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
@@ -38,6 +49,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         document.documentElement.setAttribute('data-theme', t);
     }, [])
 
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+    }, [theme])
 
     // User and token ---------------------------------------------------------------------
     const [user, setUser] = useState<UserModel | null>(null);
@@ -74,16 +88,17 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         return alert_id;
     }, [removeAlert])
 
-    useEffect(() => {
-        document.documentElement.setAttribute("data-theme", theme);
-    }, [theme])
+    // Page Navigation --------------------------------------------------------------------
+    const [page, setPage] = useState<Page>({ view: "main" })
 
+    // Context Provider -------------------------------------------------------------------
     return (
         <GlobalContext.Provider value={{
             theme, themeSet,
             user, token,
             setUserAndToken, clearUserAndToken,
-            alerts, addAlert, removeAlert
+            alerts, addAlert, removeAlert,
+            page, setPage
         }}>
             {children}
         </GlobalContext.Provider>

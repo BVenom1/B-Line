@@ -1,15 +1,17 @@
 import React from 'react'
-import { GroupModel, MemberGroup } from '../interfaces'
+import { GroupModel } from '../interfaces'
+import { useGlobal } from '../../GlobalContext'
 
 interface GroupButtonProps {
     group: GroupModel,
     time: Date,
-    onClick: () => void
 }
 
-const GroupButton = ({ group, time, onClick }: GroupButtonProps) => {
+const GroupButton = ({ group, time }: GroupButtonProps) => {
+    const { setPage } = useGlobal();
+
     return (
-        <div className="group-button row" onClick={onClick}>
+        <div className="group-button row" onClick={() => setPage({ view: "group", group: group })}>
             <div className="column">
                 <h3 className="no-margin left-align">{group.group_name}</h3>
                 <p className="no-margin left-align shadow-text">{group.description}</p>

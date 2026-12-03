@@ -1,29 +1,33 @@
 import React, { useEffect, useState } from 'react'
-import { GroupModel, MembershipModel } from '../interfaces'
+import { GroupMember, GroupModel } from '../interfaces'
 import { useGlobal } from '../../GlobalContext'
 
 interface GroupPageProps {
     group: GroupModel,
-    onReturnButtonClick: () => void
 }
 
-const GroupPage = ({ group, onReturnButtonClick }: GroupPageProps) => {
-    const { user } = useGlobal();
-    const [members, setMembers] = useState<MembershipModel[]>([]);
+const GroupPage = ({ group }: GroupPageProps) => {
+    const { user, setPage, token, addAlert } = useGlobal();
+    const [members, setMembers] = useState<GroupMember[]>([]);
 
     useEffect(() => {
         if (user == undefined || user == null) return;
-        fetch(`http://127.0.0.1:8000/user-${user.user_id}/group-${group.group_id}/get-group-members`)
+        fetch(`http://127.0.0.1:8000/api/group/group-${group.group_id}/get_group_members`, {
+            method: 'GET',
+            headers: {
+                "Content-type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        })
             .then(res => {
                 if (!res.ok) {
-                    console.log(res.statusText);
+                    addAlert({ style: "Error", children: res.statusText });
                     throw new Error(res.statusText);
                 }
                 return res.json();
             })
             .then(res => {
-                console.log(res);
-                //setMembers(res);
+                setMembers(res);
             })
     }, [])
 
@@ -41,11 +45,11 @@ const GroupPage = ({ group, onReturnButtonClick }: GroupPageProps) => {
             </div>
             <div className="column">{
                 members.map(m => <div className="row">
-                    <p>{m.user_id}</p>
+                    <p>{m.user.user_name}</p>
                     <p>{m.membership_type}</p>
                 </div>)
             }</div>
-            <button className="btn" onClick={onReturnButtonClick}>Go back to main page</button>
+            <button className="btn" onClick={() => setPage({ view: "main" })}>Go back to main page</button>
         </div>
     )
 }
