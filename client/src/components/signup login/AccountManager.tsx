@@ -3,10 +3,10 @@ import Signup from './Signup';
 import Login from './Login';
 
 interface AccountManagerProps {
-    accountManagerCloseFunc?: () => void;
+    onCloseButtonClick: () => void;
 }
 
-const AccountManager = ({ accountManagerCloseFunc }: AccountManagerProps) => {
+const AccountManager = ({ onCloseButtonClick }: AccountManagerProps) => {
 
     const [loginToggle, setLoginToggle] = useState<"login" | "signup">("login")
 
@@ -16,11 +16,11 @@ const AccountManager = ({ accountManagerCloseFunc }: AccountManagerProps) => {
                 <div className="row">
                     <h1 className='no-margin'>{loginToggle === "login" ? "Login" : "Signup"}</h1>
                     <div className="space"></div>
-                    <button className='btn circle-btn right-align' onClick={accountManagerCloseFunc}>x</button>
+                    <button className='btn circle-btn right-align' onClick={onCloseButtonClick}>x</button>
                 </div>
                 <div className="space-10"></div>
                 {loginToggle === "login"
-                    ? <Login closeAccountManager={accountManagerCloseFunc} />
+                    ? <Login />
                     : <Signup goToLoginFunc={() => setLoginToggle("login")} />
                 }
                 <button className='btn t-btn right-align' onClick={

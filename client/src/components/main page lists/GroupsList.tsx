@@ -9,43 +9,37 @@ interface GroupsListProps {
 
 const GroupsList = ({ reRenderTrigger }: GroupsListProps) => {
 
-    const { user, token, addAlert } = useGlobal();
+    const { user, token, addError } = useGlobal();
 
     const [groups, setGroups] = useState<Timed<MemberGroup>[]>([]);
+
+    const getGroupsList = async () => {
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/group/get_groups", {
+                method: 'GET',
+                headers: {
+                    "Content-type": "application/json",
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail);
+
+            (data as Timed<MemberGroup>[])
+                .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
+            setGroups(data);
+        } catch (e: unknown) {
+            addError("Error fetching groups list: ", e);
+        }
+    }
 
     useEffect(() => {
         if (user == null || user == undefined) {
             setGroups([]);
             return;
         }
-        try {
-            fetch("http://127.0.0.1:8000/api/group/get_groups", {
-                method: 'GET',
-                headers: {
-                    "Content-type": "application/json",
-                    Authorization: `Bearer ${token}`
-                }
-            })
-                .then(res => {
-                    if (!res.ok) {
-                        addAlert({ style: "Error", children: res.statusText });
-                        throw new Error(res.statusText);
-                    }
-                    return res.json()
-                })
-                .then(resJSON => {
-                    console.log(resJSON);
-                    (resJSON as Timed<MemberGroup>[])
-                        .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
-                    setGroups(resJSON);
-                })
-        } catch (e: unknown) {
-            if (e instanceof Error) {
-                console.error("Failed to fetch groups: ", e.message)
-            } else {
-                console.error("Unknown error when fetching groups: ", String(e))
-            }
-        }
+        getGroupsList();
 
     }, [user, reRenderTrigger])
 

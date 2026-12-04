@@ -1,20 +1,20 @@
 import React, { useState } from 'react'
 import CreateGroupPopup from './CreateGroupPopup'
+import AddContactPopup from './AddContactPopup';
 
 interface CreateGroupOrContactButtonProps {
     triggerFunc: () => void,
 }
 
 const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonProps) => {
-    type DisplayOptions = null | 'list' | 'create group' | 'add contact'
+    type DisplayOptions = null | 'list' | 'create group' | 'add contact';
 
     const [displayOptions, setDisplayOptions] = useState<DisplayOptions>(null)
 
-    return (
-        <div className='column anchor-bottom-right'>
-            {
-                displayOptions == 'list' &&
-                <div className='dark box column slide-in-from-bottom'>
+    const getDisplay = (d: DisplayOptions) => {
+        switch (d) {
+            case "list":
+                return <div className='dark box column slide-in-from-bottom'>
                     <button
                         className="btn t-btn right-align"
                         onClick={() => setDisplayOptions('create group')}
@@ -28,14 +28,27 @@ const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonP
                         Add Contact
                     </button>
                 </div>
-            }
-            {
-                displayOptions == 'create group' &&
-                <CreateGroupPopup
+
+            case "create group":
+                return <CreateGroupPopup
                     closeFunc={() => setDisplayOptions(null)}
                     triggerFunc={triggerFunc}
                 />
-            }
+
+            case "add contact":
+                return <AddContactPopup
+                    closeFunc={() => setDisplayOptions(null)}
+                    triggerFunc={() => { }}
+                />
+
+            default:
+                return <></>
+        }
+    }
+
+    return (
+        <div className='column anchor-bottom-right'>
+            {getDisplay(displayOptions)}
             <button
                 className={"btn circle-btn right-align rotate" + (displayOptions == 'list' ? " trigger-rotate" : "")}
                 onClick={() => { setDisplayOptions(prev => (prev == null) ? 'list' : null) }}

@@ -184,7 +184,7 @@ async def reject_contact_request(
     )
 
 # GET /contacts
-@router.get("/gat_contacts")
+@router.get("/get_contacts")
 async def get_contacts(
     user: User = Depends(helpers.get_current_user),
     db: AsyncSession = Depends(get_db)

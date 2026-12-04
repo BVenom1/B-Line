@@ -1,14 +1,13 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { type Theme, THEME_OPTIONS, useGlobal } from '../../GlobalContext';
+import AccountManager from '../signup login/AccountManager';
 
-interface SettingsButtonProps {
-    onUserButtonClicked: () => void,
-}
 
-const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
+const SettingsButton = () => {
     const { token, clearUserAndToken, addAlert, themeSet, theme } = useGlobal();
 
     const [openSettings, setOpenSettings] = useState(false);
+    const [accountManagerToggle, setAccountManagerToggle] = useState(false);
 
     const onSettingsButtonClicked = () => {
         setOpenSettings(prev => !prev);
@@ -19,7 +18,8 @@ const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
         addAlert({
             style: "Success",
             children: "successfuly logged out"
-        })
+        });
+        setOpenSettings(false);
     }
 
     const onThemeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -32,6 +32,15 @@ const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
         if (!s) return s;
         return s.charAt(0).toUpperCase() + s.slice(1);
     }
+
+    const onUserButtonClicked = () => {
+        setAccountManagerToggle(true);
+        setOpenSettings(false);
+    }
+
+    useEffect(() => {
+        setAccountManagerToggle(false);
+    }, [token])
 
     return (
         <div className="relative-parent">
@@ -71,6 +80,7 @@ const SettingsButton = ({ onUserButtonClicked }: SettingsButtonProps) => {
                     }
                 </div>
             }
+            {accountManagerToggle && <AccountManager onCloseButtonClick={() => setAccountManagerToggle(false)} />}
         </div>
     )
 }

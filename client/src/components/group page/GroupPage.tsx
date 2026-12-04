@@ -7,28 +7,32 @@ interface GroupPageProps {
 }
 
 const GroupPage = ({ group }: GroupPageProps) => {
-    const { user, setPage, token, addAlert } = useGlobal();
+    const { user, setPage, token, addError } = useGlobal();
     const [members, setMembers] = useState<GroupMember[]>([]);
+
+    const getGroupInfo = async () => {
+        try {
+            const res = await fetch(`http://127.0.0.1:8000/api/group/group-${group.group_id}/get_group_members`, {
+                method: 'GET',
+                headers: {
+                    "Content-type": "application/json",
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail);
+
+            setMembers(data);
+
+        } catch (e: unknown) {
+            addError("Error fetching group info: ", e)
+        }
+    }
 
     useEffect(() => {
         if (user == undefined || user == null) return;
-        fetch(`http://127.0.0.1:8000/api/group/group-${group.group_id}/get_group_members`, {
-            method: 'GET',
-            headers: {
-                "Content-type": "application/json",
-                Authorization: `Bearer ${token}`
-            }
-        })
-            .then(res => {
-                if (!res.ok) {
-                    addAlert({ style: "Error", children: res.statusText });
-                    throw new Error(res.statusText);
-                }
-                return res.json();
-            })
-            .then(res => {
-                setMembers(res);
-            })
+        getGroupInfo();
     }, [])
 
     return (

@@ -346,7 +346,8 @@ select:open::picker-icon {
     border: var(--success-border-style);
 }
 
-.alert-Success .heading {
+.alert-Success .heading,
+.alert-Success .color {
     color: var(--success-text-color);
 }
 
@@ -354,7 +355,8 @@ select:open::picker-icon {
     border: var(--error-border-style);
 }
 
-.alert-Error .heading {
+.alert-Error .heading,
+.alert-Error .color {
     color: var(--error-text-color);
 }
 
@@ -362,7 +364,8 @@ select:open::picker-icon {
     border: var(--info-border-style);
 }
 
-.alert-Info .heading {
+.alert-Info .heading,
+.alert-Info .color {
     color: var(--info-text-color);
 }
 
@@ -370,7 +373,8 @@ select:open::picker-icon {
     border: var(--warning-border-style);
 }
 
-.alert-Warning .heading {
+.alert-Warning .heading,
+.alert-Warning .color {
     color: var(--warning-text-color);
 }
 

@@ -27,6 +27,7 @@ interface GlobalContextType {
     clearUserAndToken: () => void,
     alerts: AlertModel[],
     addAlert: (alert: AlertInputModel, duration?: number) => string,
+    addError: (prefix: string, e: unknown, postfix?: string) => string,
     removeAlert: (uuid: string) => void,
     page: Page,
     setPage: ReactSetter<Page>,
@@ -88,6 +89,17 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         return alert_id;
     }, [removeAlert])
 
+    const addError = useCallback((prefix: string, e: unknown, postfix?: string) => {
+        const e_string = (e instanceof Error) ? e.message : String(e);
+        return addAlert({
+            style: "Error",
+            children: <div>
+                <p>{prefix}<span className='color'>{e_string}</span></p>
+                {postfix && <p>{postfix}</p>}
+            </div>
+        })
+    }, [addAlert, removeAlert])
+
     // Page Navigation --------------------------------------------------------------------
     const [page, setPage] = useState<Page>({ view: "main" })
 
@@ -97,7 +109,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             theme, themeSet,
             user, token,
             setUserAndToken, clearUserAndToken,
-            alerts, addAlert, removeAlert,
+            alerts, addAlert, addError, removeAlert,
             page, setPage
         }}>
             {children}

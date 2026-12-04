@@ -8,6 +8,7 @@ I am still in the process of developing it.
 
 Here are the features I have completed:
 - Signup & Login
+- themes
 - Password hashing & stateful session management with session tokens
 - Requesting other users to add them as a contact (backend)
 - Accepting and rejecting contact requests (backend)

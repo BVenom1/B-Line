@@ -8,7 +8,7 @@ interface SignupProps {
 
 const Signup = ({ goToLoginFunc }: SignupProps) => {
 
-    const { addAlert } = useGlobal();
+    const { addAlert, addError } = useGlobal();
 
     const onSignup = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -16,26 +16,26 @@ const Signup = ({ goToLoginFunc }: SignupProps) => {
         const formJSON = Object.fromEntries(formData.entries());
         console.log(formJSON);
 
-        const res = await fetch("http://127.0.0.1:8000/api/signup", {
-            method: "POST",
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ ...formJSON })
-        })
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/signup", {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ ...formJSON })
+            })
 
-        const response = await res.json();
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail);
 
-        if (!res.ok) addAlert({
-            style: "Error",
-            children: response.detail
-        });
-        else {
             addAlert({
                 style: "Success",
                 children: "Signup successful. Please log into your account"
             });
             goToLoginFunc?.();
+
+        } catch (e: unknown) {
+            addError("Error when signing up: ", e, "Please try again")
         }
     }
 

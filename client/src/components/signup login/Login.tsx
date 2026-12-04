@@ -3,14 +3,9 @@ import { fetch } from '@tauri-apps/plugin-http';
 import { useGlobal } from '../../GlobalContext';
 import { UserModel } from '../interfaces';
 
-interface LoginProps {
-    closeAccountManager?: () => void;
-}
+const Login = () => {
 
-const Login = ({ closeAccountManager }: LoginProps) => {
-
-    const { addAlert, setUserAndToken } = useGlobal()
-
+    const { addAlert, setUserAndToken, addError } = useGlobal()
 
     const onLogin = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -21,35 +16,35 @@ const Login = ({ closeAccountManager }: LoginProps) => {
                 style: "Error",
                 children: "Please enter a username or email."
             })
+            return;
         }
         if (formJSON.password == undefined || formJSON.password === "") {
             addAlert({
                 style: "Error",
                 children: "Please enter a password."
             })
+            return;
         }
 
-        const res = await fetch("http://127.0.0.1:8000/api/login", {
-            method: "POST",
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formJSON)
-        });
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/login", {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formJSON)
+            });
 
-        const response = await res.json()
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail);
 
-        if (!res.ok) addAlert({
-            style: "Error",
-            children: response.detail
-        });
-        else {
-            setUserAndToken(response.user as UserModel, response.token as string);
+            setUserAndToken(data.user as UserModel, data.token as string);
             addAlert({
                 style: "Success",
                 children: "You have successfully logged in"
             });
-            closeAccountManager?.();
+        } catch (e: unknown) {
+            addError("Error when logging in: ", e, "Please try again")
         }
     }
 
