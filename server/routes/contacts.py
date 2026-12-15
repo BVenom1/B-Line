@@ -5,6 +5,7 @@ from sqlalchemy import select, or_
 
 from pydantic import BaseModel
 from datetime import datetime, timezone
+import enum
 
 from models import (
     User, UserModel, MinUserModel,
@@ -22,12 +23,17 @@ class AddContactInputModel(BaseModel):
     email_or_uname: str
     nickname: str | None = None
 
+class ContactType(enum.Enum):
+    FROM = "from"
+    TO = "to"
+
 class UserContactModel(BaseModel):
-    contact_user: MinUserModel
+    contact_type: ContactType = ContactType.TO
+    user: MinUserModel
     contact: ContactModel
 
-@router.post("/add_contact")
-async def add_contact(
+@router.post("/send_contact_request")
+async def send_contact_request(
     input: AddContactInputModel,
     user: User = Depends(helpers.get_current_user),
     db: AsyncSession = Depends(get_db)
@@ -76,7 +82,8 @@ async def add_contact(
     ), commit=True)
 
     return UserContactModel(
-        contact_user=contact_user.min_return(),
+        contact_type=ContactType.FROM,
+        user=contact_user.min_return(),
         contact=db_contact.clean_return()
     )
 
@@ -140,7 +147,8 @@ async def accept_contact_request(
         ) from exc
 
     return UserContactModel(
-        contact_user= db_contact_user.min_return(),
+        contact_type=ContactType.TO,
+        user= db_contact_user.min_return(),
         contact= new_db_contact.clean_return()
     )
 
@@ -179,34 +187,117 @@ async def reject_contact_request(
             detail="Unable to reject contact request. Please try again"
         )
     return UserContactModel(
-        contact_user=db_requester.min_return(),
+        contact_type=ContactType.FROM,
+        user=db_requester.min_return(),
         contact=db_contact.clean_return()
     )
 
-# GET /contacts
+# We need to figure out what kind of contacts exist and how to retrieve them
+# 1. incoming requests
+# 2. outgoing requests
+# 3. accepted
+# 4. incoming rejected
+# 5. outgoing rejected
+# 6. incoming blocked
+
+# GET /get_contacts
 @router.get("/get_contacts")
 async def get_contacts(
+    i_requests: bool = True,
+    o_requests: bool = True,
+    accepted: bool = True,
+    i_rejected: bool = True,
+    o_rejected: bool = True,
+    blocked: bool = True,
     user: User = Depends(helpers.get_current_user),
     db: AsyncSession = Depends(get_db)
-) -> list[helpers.Timed[UserContactModel]]:
-    results = (await db.execute(
-        select(Contact, User, Conversation.latest_msg)
-        .select_from(Contact)
-        .join(User, Contact.contact_user_id == User.user_id)
-        .join(Conversation, Contact.conversation_id == Conversation.conversation_id)
-        .where(
-            Contact.user_id == user.user_id,
-            Contact.contact_status == ContactStatus.ACCEPTED
-        )
-    )).all()
+)-> list[helpers.Timed[UserContactModel]]:
+    if (not i_requests) and (not o_requests) and (not accepted) and\
+    (not i_rejected) and (not o_rejected) and (not blocked): return []
 
-    return [
-        helpers.Timed[UserContactModel](
-            time=time,
-            item=UserContactModel(
-                contact_user=db_contact_user.min_return(),
-                contact=db_contact.clean_return()
+    results: list[helpers.Timed[UserContactModel]] = []
+
+    # incoming pending requests & incoming rejected requested
+    if i_requests or i_rejected:
+        status = []
+        if i_requests: status.append(ContactStatus.REQUESTED)
+        if i_rejected: status.append(ContactStatus.REJECTED)
+
+        i_req_rej_results = (await db.execute(
+            select(Contact, User)
+            .join(User, Contact.user_id == User.user_id)
+            .where(
+                Contact.contact_user_id == user.user_id,
+                Contact.contact_status.in_(status)
             )
-        )
-        for db_contact, db_contact_user, time in results
-    ]
+        )).all()
+
+        results = [
+            helpers.Timed[UserContactModel](
+                time=db_contact.responded_at or db_contact.requested_at,
+                item=UserContactModel(
+                    contact_type=ContactType.FROM,
+                    user=db_contact_user.min_return(),
+                    contact=db_contact.clean_return()
+                )
+            )
+            for db_contact, db_contact_user in i_req_rej_results
+        ]
+
+    # outgoing pending requests & outgoing rejected requests
+    if o_requests or o_rejected:
+        status = []
+        if o_requests: status.append(ContactStatus.REQUESTED)
+        if o_rejected: status.append(ContactStatus.REJECTED)
+        
+        o_req_rej_results = (await db.execute(
+            select(Contact, User)
+            .join(User, Contact._contact_user_id == User.user_id)
+            .where(
+                Contact.user_id == user.user_id,
+                Contact.contact_status.in_(status)
+            )
+        )).all()
+
+        results = results + [
+            helpers.Timed[UserContactModel](
+                time=db_contact.responded_at or db_contact.requested_at,
+                item=UserContactModel(
+                    contact_type=ContactType.TO,
+                    user=db_contact_user.min_return(),
+                    contact=db_contact.clean_return()
+                )
+            )
+            for db_contact, db_contact_user in o_req_rej_results
+        ]
+
+    # incoming blocked & accepted
+    if accepted or blocked:
+        status = []
+        if accepted: status.append(ContactStatus.ACCEPTED)
+        if blocked: status.append(ContactStatus.BLOCKED)
+
+        acc_blk_results = (await db.execute(
+            select(Contact, User, Conversation.latest_msg)
+            .select_from(Contact)
+            .join(User, Contact.contact_user_id == User.user_id)
+            .join(Conversation, Contact.conversation_id == Conversation.conversation_id)
+            .where(
+                Contact.user_id == user.user_id,
+                Contact.contact_status.in_(status)
+            )
+        )).all()
+
+        results = results + [
+            helpers.Timed[UserContactModel](
+                time=latest_msg_time,
+                item=UserContactModel(
+                    contact_type=ContactType.TO,
+                    user=db_contact_user.min_return(),
+                    contact=db_contact.clean_return()
+                )
+            )
+            for db_contact, db_contact_user, latest_msg_time in acc_blk_results
+        ]
+
+    return results

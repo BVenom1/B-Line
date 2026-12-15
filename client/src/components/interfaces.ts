@@ -60,3 +60,8 @@ export interface ContactModel {
     responded_at?: Date,
     contact_status: ContactStatus,
 }
+
+export interface UserContactModel {
+    contact_user: MinUserModel,
+    contact: ContactModel,
+}

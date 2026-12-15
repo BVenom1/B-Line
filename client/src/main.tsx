@@ -7,7 +7,7 @@ import Test from "./Test";
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <React.StrictMode>
         <GlobalProvider>
-            <App />
+            <Test />
         </GlobalProvider>
     </React.StrictMode>,
 );
