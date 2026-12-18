@@ -14,6 +14,10 @@ const GroupsList = ({ reRenderTrigger }: GroupsListProps) => {
     const [groups, setGroups] = useState<Timed<MemberGroup>[]>([]);
 
     const getGroupsList = async () => {
+        if (token == null) {
+            setGroups([]);
+            return;
+        }
         try {
             const res = await fetch("http://127.0.0.1:8000/api/group/get_groups", {
                 method: 'GET',
@@ -29,9 +33,11 @@ const GroupsList = ({ reRenderTrigger }: GroupsListProps) => {
             (data as Timed<MemberGroup>[])
                 .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
             setGroups(data);
+            return;
         } catch (e: unknown) {
             addError("Error fetching groups list: ", e);
         }
+        setGroups([]);
     }
 
     useEffect(() => {

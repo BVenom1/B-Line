@@ -52,7 +52,7 @@ const SettingsButton = () => {
             </button>
             {
                 openSettings &&
-                <div className="column dark box slide-in-from-top" id="taskbar-settings">
+                <div className="column darker box slide-in-from-top appear-on-top" id="taskbar-settings">
                     <button
                         className="btn right-align"
                         onClick={onUserButtonClicked}

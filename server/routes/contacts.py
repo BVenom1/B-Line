@@ -200,39 +200,32 @@ async def reject_contact_request(
 # 5. outgoing rejected
 # 6. incoming blocked
 
+class ContactListType(enum.Enum):
+    INCOMING = "incoming"
+    OUTGOING = "outgoing"
+    ACCEPTED = "accepted"
+    BLOCKED = "blocked"
+
 # GET /get_contacts
 @router.get("/get_contacts")
 async def get_contacts(
-    i_requests: bool = True,
-    o_requests: bool = True,
-    accepted: bool = True,
-    i_rejected: bool = True,
-    o_rejected: bool = True,
-    blocked: bool = True,
+    list_type: ContactListType,
     user: User = Depends(helpers.get_current_user),
     db: AsyncSession = Depends(get_db)
 )-> list[helpers.Timed[UserContactModel]]:
-    if (not i_requests) and (not o_requests) and (not accepted) and\
-    (not i_rejected) and (not o_rejected) and (not blocked): return []
-
-    results: list[helpers.Timed[UserContactModel]] = []
 
     # incoming pending requests & incoming rejected requested
-    if i_requests or i_rejected:
-        status = []
-        if i_requests: status.append(ContactStatus.REQUESTED)
-        if i_rejected: status.append(ContactStatus.REJECTED)
-
+    if list_type == ContactListType.INCOMING:
         i_req_rej_results = (await db.execute(
             select(Contact, User)
             .join(User, Contact.user_id == User.user_id)
             .where(
                 Contact.contact_user_id == user.user_id,
-                Contact.contact_status.in_(status)
+                Contact.contact_status.in_([ContactStatus.REQUESTED, ContactStatus.REJECTED])
             )
         )).all()
 
-        results = [
+        return [
             helpers.Timed[UserContactModel](
                 time=db_contact.responded_at or db_contact.requested_at,
                 item=UserContactModel(
@@ -245,21 +238,17 @@ async def get_contacts(
         ]
 
     # outgoing pending requests & outgoing rejected requests
-    if o_requests or o_rejected:
-        status = []
-        if o_requests: status.append(ContactStatus.REQUESTED)
-        if o_rejected: status.append(ContactStatus.REJECTED)
-        
+    elif list_type == ContactListType.OUTGOING:
         o_req_rej_results = (await db.execute(
             select(Contact, User)
-            .join(User, Contact._contact_user_id == User.user_id)
+            .join(User, Contact.contact_user_id == User.user_id)
             .where(
                 Contact.user_id == user.user_id,
-                Contact.contact_status.in_(status)
+                Contact.contact_status.in_([ContactStatus.REQUESTED, ContactStatus.REJECTED])
             )
         )).all()
 
-        results = results + [
+        return [
             helpers.Timed[UserContactModel](
                 time=db_contact.responded_at or db_contact.requested_at,
                 item=UserContactModel(
@@ -272,11 +261,8 @@ async def get_contacts(
         ]
 
     # incoming blocked & accepted
-    if accepted or blocked:
-        status = []
-        if accepted: status.append(ContactStatus.ACCEPTED)
-        if blocked: status.append(ContactStatus.BLOCKED)
-
+    else:
+        status = ContactStatus.ACCEPTED if list_type == ContactListType.ACCEPTED else ContactStatus.BLOCKED
         acc_blk_results = (await db.execute(
             select(Contact, User, Conversation.latest_msg)
             .select_from(Contact)
@@ -284,11 +270,11 @@ async def get_contacts(
             .join(Conversation, Contact.conversation_id == Conversation.conversation_id)
             .where(
                 Contact.user_id == user.user_id,
-                Contact.contact_status.in_(status)
+                Contact.contact_status == status
             )
         )).all()
 
-        results = results + [
+        return [
             helpers.Timed[UserContactModel](
                 time=latest_msg_time,
                 item=UserContactModel(
@@ -299,5 +285,3 @@ async def get_contacts(
             )
             for db_contact, db_contact_user, latest_msg_time in acc_blk_results
         ]
-
-    return results

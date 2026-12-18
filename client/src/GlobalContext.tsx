@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react'
-import { AlertModel, GroupModel, UserModel } from "./components/interfaces"
+import { AlertModel, GroupModel, UserContactModel, UserModel } from "./components/interfaces"
 
 interface AlertInputModel {
     style?: "Message" | "Error" | "Success" | "Info" | "Warning",
@@ -14,6 +14,9 @@ type Page = {
 } | {
     view: "group",
     group: GroupModel
+} | {
+    view: "contact",
+    contact: UserContactModel
 };
 
 type ReactSetter<T> = React.Dispatch<React.SetStateAction<T>>;

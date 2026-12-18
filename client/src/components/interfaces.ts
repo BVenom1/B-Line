@@ -12,6 +12,7 @@ export interface UserModel {
 export interface MinUserModel {
     user_name: string,
     email: string
+    status?: string
 }
 
 export interface LoginResponse {
@@ -61,7 +62,10 @@ export interface ContactModel {
     contact_status: ContactStatus,
 }
 
+export type ContactType = "to" | "from";
+
 export interface UserContactModel {
-    contact_user: MinUserModel,
+    contact_type: ContactType,
+    user: MinUserModel,
     contact: ContactModel,
 }

@@ -30,6 +30,7 @@ class UserModel(BaseModel):
 class MinUserModel(BaseModel):
     user_name: str
     email: EmailStr
+    status: str | None = None
 
 class User(Base):
     __tablename__ = "users"

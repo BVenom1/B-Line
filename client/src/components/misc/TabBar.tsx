@@ -1,11 +1,12 @@
 import { ReactNode, useState } from 'react'
 
 interface TabBarProps {
-    children: Record<string, ReactNode>
+    children: Record<string, ReactNode>,
+    defaultValue?: string,
 }
 
-const TabBar = ({ children }: TabBarProps) => {
-    const [openTab, setOpenTab] = useState<string | null>(null)
+const TabBar = ({ children, defaultValue }: TabBarProps) => {
+    const [openTab, setOpenTab] = useState<string | undefined>(defaultValue)
 
     return (
         <div className="tab-bar">
@@ -22,7 +23,7 @@ const TabBar = ({ children }: TabBarProps) => {
                 }
                 <div className="space"></div>
             </div>
-            <div className="tab-content darker">
+            <div className="tab-content">
                 {
                     Object.entries(children).map(
                         (value: [string, ReactNode], index: number) =>

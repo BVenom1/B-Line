@@ -17,8 +17,9 @@ const CreateGroupPopup = ({ closeFunc, triggerFunc }: CreateGroupPopupProps) => 
         if (formJSON.group_name == undefined || formJSON.group_name === "") {
             addAlert({
                 style: "Error",
-                children: "Please enter a username or email."
-            })
+                children: "Please enter a valid group name."
+            });
+            return;
         }
         try {
             const res = await fetch("http://127.0.0.1:8000/api/group/create_group", {

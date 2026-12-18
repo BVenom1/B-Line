@@ -14,7 +14,7 @@ const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonP
     const getDisplay = (d: DisplayOptions) => {
         switch (d) {
             case "list":
-                return <div className='dark box column slide-in-from-bottom'>
+                return <div className='darker box column slide-in-from-bottom appear-on-top'>
                     <button
                         className="btn t-btn right-align"
                         onClick={() => setDisplayOptions('create group')}
@@ -51,6 +51,7 @@ const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonP
             {getDisplay(displayOptions)}
             <button
                 className={"btn circle-btn right-align rotate" + (displayOptions == 'list' ? " trigger-rotate" : "")}
+                id="create-group-or-contact-btn"
                 onClick={() => { setDisplayOptions(prev => (prev == null) ? 'list' : null) }}
             >
                 <span className="plus-icon-mask"></span>
