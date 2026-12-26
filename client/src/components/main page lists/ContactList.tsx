@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useGlobal } from '../../GlobalContext'
-import { Timed, UserContactModel } from '../interfaces';
+import { Timed, UserContactModel, ContactListType } from '../interfaces';
 import ContactButton from './ContactButton';
-
-type ContactListType = "incoming" | "outgoing" | "accepted" | "blocked";
 
 interface ContactsListProps {
     rerenderTrigger?: boolean,
@@ -62,7 +60,7 @@ const ContactList = ({ rerenderTrigger, listType }: ContactsListProps) => {
                         <p className='row'>There are no {formatter(listType)}</p>
                         <div className="space"></div>
                     </div>
-                    : list.map(g => <ContactButton contact={g.item} time={g.time} />)
+                    : list.map(g => <ContactButton contact={g.item} time={g.time} type={listType} />)
             }
         </div>
     )

@@ -69,3 +69,5 @@ export interface UserContactModel {
     user: MinUserModel,
     contact: ContactModel,
 }
+
+export type ContactListType = "incoming" | "outgoing" | "accepted" | "blocked";

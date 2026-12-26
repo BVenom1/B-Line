@@ -3,10 +3,11 @@ import CreateGroupPopup from './CreateGroupPopup'
 import AddContactPopup from './AddContactPopup';
 
 interface CreateGroupOrContactButtonProps {
-    triggerFunc: () => void,
+    groupTriggerFunc: () => void,
+    contactTriggerFunc: () => void,
 }
 
-const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonProps) => {
+const CreateGroupOrContactButton = ({ groupTriggerFunc, contactTriggerFunc }: CreateGroupOrContactButtonProps) => {
     type DisplayOptions = null | 'list' | 'create group' | 'add contact';
 
     const [displayOptions, setDisplayOptions] = useState<DisplayOptions>(null)
@@ -32,13 +33,13 @@ const CreateGroupOrContactButton = ({ triggerFunc }: CreateGroupOrContactButtonP
             case "create group":
                 return <CreateGroupPopup
                     closeFunc={() => setDisplayOptions(null)}
-                    triggerFunc={triggerFunc}
+                    triggerFunc={groupTriggerFunc}
                 />
 
             case "add contact":
                 return <AddContactPopup
                     closeFunc={() => setDisplayOptions(null)}
-                    triggerFunc={() => { }}
+                    triggerFunc={contactTriggerFunc}
                 />
 
             default:

@@ -10,7 +10,7 @@ const MainPage = () => {
     const { user } = useGlobal();
 
     const [trigger, setTrigger] = useState(false);
-    const [contactTrigger, setContactTrigger] = useState(false);
+    const [requestTrigger, setRequestTrigger] = useState(false);
 
     return (
         <div className='main-page'>
@@ -19,15 +19,20 @@ const MainPage = () => {
                 user && <TabBar
                     children={{
                         Groups: <GroupsList reRenderTrigger={trigger} />,
-                        Contacts: <ContactList rerenderTrigger={contactTrigger} listType={"accepted"} />,
+                        Contacts: <ContactList listType={"accepted"} />,
                         "Incoming Requests": <ContactList listType={"incoming"} />,
-                        "Outgoing Requests": <ContactList rerenderTrigger={contactTrigger} listType={"outgoing"} />,
+                        "Outgoing Requests": <ContactList rerenderTrigger={requestTrigger} listType={"outgoing"} />,
                         "Blocked Contacts": <ContactList listType={"blocked"} />
                     }}
                     defaultValue="Groups"
                 />
             }
-            {user && <CreateGroupOrContactButton triggerFunc={() => setTrigger(prev => !prev)} />}
+            {
+                user && <CreateGroupOrContactButton
+                    groupTriggerFunc={() => setTrigger(prev => !prev)}
+                    contactTriggerFunc={() => setRequestTrigger(prev => !prev)}
+                />
+            }
         </div>
     )
 }
