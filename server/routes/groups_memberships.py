@@ -16,6 +16,10 @@ from routes import helpers
 
 router = APIRouter(prefix="/group", tags=["group"])
 
+class MemberGroup(BaseModel):
+    group: GroupModel
+    membership_type: MembershipTypes
+
 # POST /group/create_group
 class CreateGroupModel(BaseModel):
     group_name: str
@@ -26,7 +30,7 @@ async def create_group(
     group: CreateGroupModel,
     user: User = Depends(helpers.get_current_user),
     db: AsyncSession = Depends(get_db)
-) -> GroupModel:                            # create a new group with the current user as admin
+) -> helpers.Timed[MemberGroup]:                            # create a new group with the current user as admin
     try:
         current_time = datetime.now(timezone.utc)
 
@@ -59,14 +63,16 @@ async def create_group(
             detail="Unexpected error when creating group. Please try again"
         ) from exc
 
-    return db_group.clean_return()
+    return helpers.Timed(
+        time = current_time,
+        item = MemberGroup(
+            group = db_group.clean_return(),
+            membership_type = MembershipTypes.ADMIN
+        )
+    )
 
 
 # GET /get_groups
-class MemberGroup(BaseModel):
-    group: GroupModel
-    membership_type: MembershipTypes
-
 @router.get("/get_groups")
 async def get_groups(
     user: User = Depends(helpers.get_current_user),

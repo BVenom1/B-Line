@@ -27,12 +27,12 @@ const MainPage = () => {
                     defaultValue="Groups"
                 />
             }
-            {
+            {/* {
                 user && <CreateGroupOrContactButton
                     groupTriggerFunc={() => setTrigger(prev => !prev)}
                     contactTriggerFunc={() => setRequestTrigger(prev => !prev)}
                 />
-            }
+            } */}
         </div>
     )
 }
