@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGlobal } from "../../GlobalContext";
 import Taskbar from "./Taskbar";
 import GroupsList from "../main page lists/GroupsList";
@@ -6,9 +6,15 @@ import TabBar from "../misc/TabBar";
 import ContactList from "../main page lists/ContactList";
 import { IncomingContactsList } from "../main page lists/IncomingContactsList";
 import { AddButton } from "./AddButton";
+import { OutgoingContactList } from "../main page lists/OutgoingContactsList";
+import { AcceptedContactsList } from "../main page lists/AcceptedContactsList";
 
 const MainPage = () => {
-    const { user } = useGlobal();
+    const { user, signal } = useGlobal();
+
+    useEffect(() => {
+        console.log(signal);
+    }, [signal])
 
     return (
         <div className='main-page'>
@@ -17,9 +23,9 @@ const MainPage = () => {
                 user && <TabBar
                     children={{
                         Groups: <GroupsList />,
-                        Contacts: <ContactList listType={"accepted"} />,
+                        Contacts: <AcceptedContactsList />,
                         "Incoming Requests": <IncomingContactsList />,
-                        "Outgoing Requests": <ContactList rerenderTrigger={false} listType={"outgoing"} />,
+                        "Outgoing Requests": <OutgoingContactList />,
                         "Blocked Contacts": <ContactList listType={"blocked"} />
                     }}
                     defaultValue="Groups"

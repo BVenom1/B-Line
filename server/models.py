@@ -56,7 +56,8 @@ class User(Base):
     def min_return(self) -> MinUserModel:
         return MinUserModel(
             user_name=self.user_name,
-            email=self.email
+            email=self.email,
+            status=self.status
         )
 
 # session tokens:

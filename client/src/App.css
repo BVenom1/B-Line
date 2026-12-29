@@ -620,3 +620,7 @@ select:open::picker-icon {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.red-text {
+    color: var(--error-text-color);
+}

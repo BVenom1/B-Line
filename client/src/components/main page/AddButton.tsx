@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import GenericButton from '../misc/GenericButton'
 import { useGlobal } from '../../GlobalContext';
+import { UserContactModel } from '../interfaces';
 
 export const AddButton = () => {
     const { addError, token, addAlert, setSignal } = useGlobal();
@@ -8,11 +9,10 @@ export const AddButton = () => {
     type ShowOptions = null | "list" | "create-group" | "friend-request";
     const [showOptions, setShowOptions] = useState<ShowOptions>(null)
 
-    const onCreateGroup = async (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
+    const onCreateGroup = async (event: React.SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
         const f_data = Object.fromEntries(formData.entries());
-        console.log(f_data);
 
         if (f_data.group_name == null || f_data.group_name == undefined || f_data.group_name == "") {
             addError("Error creating group: ", new Error("Empty group name"), "Please provide a valid group name");
@@ -36,8 +36,6 @@ export const AddButton = () => {
             const data = await res.json();
             if (!res.ok) throw new Error(data.detail);
 
-            console.log(data);
-
             setSignal({
                 type: "new-group",
                 group: data
@@ -53,7 +51,52 @@ export const AddButton = () => {
         }
 
         setShowOptions(null);
-    }
+    };
+
+    const onFriendRequest = async (event: React.SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const f_data = Object.fromEntries(formData.entries());
+
+        console.log(f_data)
+
+        if (f_data.email_or_uname == undefined || f_data.email_or_uname === "") {
+            addAlert({
+                style: "Error",
+                children: "Please enter a username or email."
+            })
+            return;
+        }
+
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/contact/send_contact_request", {
+                method: "POST",
+                headers: {
+                    "Content-type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ ...f_data })
+            })
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail);
+
+            setSignal({
+                type: "new-outgoing-request",
+                contact: data as UserContactModel,
+            })
+
+            addAlert({
+                style: "Success",
+                children: `Sent friend request to ${f_data.email_or_uname}`
+            })
+
+        } catch (e: unknown) {
+            addError("Error sending friend request: ", e, "Please try again")
+        }
+
+        setShowOptions(null);
+    };
 
     return (
         <div className="column anchor-bottom-right" style={{ zIndex: 100 }}>
@@ -99,6 +142,17 @@ export const AddButton = () => {
                             <div className="space"></div>
                             <button className="btn" onClick={() => setShowOptions(null)}>x</button>
                         </div>
+                        <form className="form column" onSubmit={onFriendRequest}>
+                            <div className="row">
+                                <label htmlFor="email_or_uname">Email or Username</label>
+                                <input type="text" id='friend_request_email_or_uname' name='email_or_uname' placeholder='john_doe123' />
+                            </div>
+                            <div className="row">
+                                <label htmlFor="nickname">Nickname</label>
+                                <input type="text" name="nickname" id="contact_request_nickname" placeholder='John Doe' />
+                            </div>
+                            <button type='submit' className='btn'>Send Friend Request</button>
+                        </form>
                     </div>
                 </div>
             }

@@ -26,6 +26,15 @@ type Signal = {
     group: Timed<MemberGroup>
 } | {
     type: "none"
+} | {
+    type: "new-outgoing-request",
+    contact: UserContactModel
+} | {
+    type: "accepted-contact",
+    contact: UserContactModel
+} | {
+    type: "rejected-contact",
+    contact: UserContactModel
 };
 
 interface GlobalContextType {
