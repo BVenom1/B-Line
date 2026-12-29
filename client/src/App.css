@@ -215,7 +215,10 @@ body {
 }
 
 .btn {
-    background-color: var(--button-background);
+    --btn-bg: var(--button-background);
+    --btn-hvr-bg: var(--button-hover-background);
+    --btn-act-bg: var(--button-active-background);
+    background-color: color-mix(in srgb, var(--btn-bg), var(--button-background) 50%);
     padding: 5px 10px;
     border-radius: 20px;
     color: var(--default-text-color);
@@ -223,13 +226,25 @@ body {
 }
 
 .btn:hover {
-    background-color: var(--button-hover-background);
+    background-color: color-mix(in srgb, var(--btn-hvr-bg), var(--button-hover-background) 60%);
     border: var(--button-hover-border-style);
 }
 
 .btn:active {
-    background-color: var(--button-active-background);
+    background-color: color-mix(in srgb, var(--btn-act-bg), var(--button-active-background) 50%);
     border: var(--button-active-border-style);
+}
+
+.green-btn {
+    --btn-bg: var(--success-text-color);
+    --btn-hvr-bg: var(--success-text-color);
+    --btn-act-bg: var(--success-text-color);
+}
+
+.red-btn {
+    --btn-bg: var(--error-text-color);
+    --btn-hvr-bg: var(--error-text-color);
+    --btn-act-bg: var(--error-text-color);
 }
 
 .t-btn {
@@ -262,6 +277,23 @@ body {
     align-self: stretch;
     align-items: center;
     justify-content: center;
+}
+
+.smart-row {
+    display: flex;
+    flex-direction: row;
+    padding: 0;
+    margin: 0;
+    gap: 10px;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 500px) {
+    .smart-row {
+        flex-direction: column;
+    }
 }
 
 input,
@@ -471,12 +503,6 @@ select:open::picker-icon {
     border: var(--border-style);
 }
 
-.scroll {
-    flex-grow: 1;
-    min-height: 0;
-    overflow-y: auto;
-}
-
 .rotate {
     transform: rotate(0deg);
     transition: transform 0.35s ease-in-out;
@@ -512,6 +538,8 @@ select:open::picker-icon {
 .tab-content {
     z-index: 3;
     flex: 1;
+    min-height: 0;
+    position: relative;
     border-radius: 0 10px 10px 10px;
     background-color: var(--default-background);
     border: var(--border-style);
@@ -519,7 +547,8 @@ select:open::picker-icon {
 }
 
 .scroll-content {
-    height: 100%;
+    position: absolute;
+    inset: 0;
     overflow: auto;
 }
 
@@ -574,4 +603,20 @@ select:open::picker-icon {
 
 .appear-on-top {
     z-index: 100;
+}
+
+.shrink-0 {
+    flex-shrink: 0;
+}
+
+.shrink-1 {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.single-line-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

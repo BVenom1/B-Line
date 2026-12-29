@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react'
-import { AlertModel, GroupModel, UserContactModel, UserModel } from "./components/interfaces"
+import { AlertModel, GroupModel, MemberGroup, Timed, UserContactModel, UserModel } from "./components/interfaces"
 
 interface AlertInputModel {
     style?: "Message" | "Error" | "Success" | "Info" | "Warning",
@@ -21,6 +21,13 @@ type Page = {
 
 type ReactSetter<T> = React.Dispatch<React.SetStateAction<T>>;
 
+type Signal = {
+    type: "new-group",
+    group: Timed<MemberGroup>
+} | {
+    type: "none"
+};
+
 interface GlobalContextType {
     theme: Theme,
     themeSet: (t: Theme) => void,
@@ -34,6 +41,8 @@ interface GlobalContextType {
     removeAlert: (uuid: string) => void,
     page: Page,
     setPage: ReactSetter<Page>,
+    signal: Signal,
+    setSignal: ReactSetter<Signal>,
 }
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
@@ -106,6 +115,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     // Page Navigation --------------------------------------------------------------------
     const [page, setPage] = useState<Page>({ view: "main" })
 
+    // Signals ----------------------------------------------------------------------------
+    const [signal, setSignal] = useState<Signal>({ type: "none" });
+
     // Context Provider -------------------------------------------------------------------
     return (
         <GlobalContext.Provider value={{
@@ -113,7 +125,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             user, token,
             setUserAndToken, clearUserAndToken,
             alerts, addAlert, addError, removeAlert,
-            page, setPage
+            page, setPage,
+            signal, setSignal,
         }}>
             {children}
         </GlobalContext.Provider>

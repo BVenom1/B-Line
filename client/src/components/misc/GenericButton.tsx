@@ -7,7 +7,7 @@ interface GenericButtonProps {
 
 }
 
-const genericButton = ({ buttonContent, onClick, state }: GenericButtonProps) => {
+const GenericButton = ({ buttonContent, onClick, state = false }: GenericButtonProps) => {
 
     return (
         <button
@@ -19,4 +19,4 @@ const genericButton = ({ buttonContent, onClick, state }: GenericButtonProps) =>
     )
 }
 
-export default genericButton
+export default GenericButton

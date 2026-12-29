@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { useGlobal } from "../../GlobalContext";
 import Taskbar from "./Taskbar";
-import CreateGroupOrContactButton from "../create group or add contact/CreateGroupOrContactButton";
 import GroupsList from "../main page lists/GroupsList";
 import TabBar from "../misc/TabBar";
 import ContactList from "../main page lists/ContactList";
+import { IncomingContactsList } from "../main page lists/IncomingContactsList";
+import { AddButton } from "./AddButton";
 
 const MainPage = () => {
     const { user } = useGlobal();
-
-    const [trigger, setTrigger] = useState(false);
-    const [requestTrigger, setRequestTrigger] = useState(false);
 
     return (
         <div className='main-page'>
@@ -18,21 +16,16 @@ const MainPage = () => {
             {
                 user && <TabBar
                     children={{
-                        Groups: <GroupsList reRenderTrigger={trigger} />,
+                        Groups: <GroupsList />,
                         Contacts: <ContactList listType={"accepted"} />,
-                        "Incoming Requests": <ContactList listType={"incoming"} />,
-                        "Outgoing Requests": <ContactList rerenderTrigger={requestTrigger} listType={"outgoing"} />,
+                        "Incoming Requests": <IncomingContactsList />,
+                        "Outgoing Requests": <ContactList rerenderTrigger={false} listType={"outgoing"} />,
                         "Blocked Contacts": <ContactList listType={"blocked"} />
                     }}
                     defaultValue="Groups"
                 />
             }
-            {/* {
-                user && <CreateGroupOrContactButton
-                    groupTriggerFunc={() => setTrigger(prev => !prev)}
-                    contactTriggerFunc={() => setRequestTrigger(prev => !prev)}
-                />
-            } */}
+            {user && <AddButton />}
         </div>
     )
 }
